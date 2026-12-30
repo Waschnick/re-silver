@@ -17,6 +17,16 @@ Stand der Tabelle: 35 belegt, 193 vermutet, 85 offen (darunter die 32 nie aufger
 
 Spalten von `docs/funktionen.tsv`: `nr`, `vorgeschlagener_name`, `argumente`, `rückgabe` (`-` = nie genutzt), `gruppe`, `beleg`, `fundstellen_kurz` (Aufrufzahl aus dem eigenen Leser, typische Räume), `bedeutung` (mit Grund der Deutung).
 
+## Which functions the engine handles
+
+`tests/data/unhandled_functions.tsv` lists the functions that scripts call and the engine does not handle, each with a
+reason: `nothing` to do here, `missing`, or `open` (effect not established). Test `function_coverage_scripts` counts the
+calls in all scripts of the game and fails for a function that is neither handled nor listed.
+`function_coverage_list` needs no game data and fails for a line that is handled by now: whoever builds a function
+takes its line out and gives its feature in `progress/features.txt` a test. State at the start: 281 functions are
+called, 101 of them not handled, 992 of 20,733 calls do nothing though they should or might. "Handled" means that there
+is code for it, not that it does all that the original does.
+
 ## Test `function_survey`
 
 ```
