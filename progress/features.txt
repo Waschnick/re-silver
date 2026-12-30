@@ -26,6 +26,7 @@ Scripts | Script function table | vm_function_table,function_survey
 Scripts | Command lists of characters (263, 277) | story_movies_end
 Scripts | Party enumeration for scripts | story_movies_end
 Scripts | Item functions | items_script_gives,items_all_script_numbers
+Scripts | Companions left out of the choice (172) | dialog_companions_left_out
 Scripts | Gold of the party (134, 272) | items_ferry_to_deadgate
 
 Rooms | Room scenes and projection | scene_projection_room,scene_floor,scene_rooms

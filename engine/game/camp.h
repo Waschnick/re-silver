@@ -19,6 +19,8 @@ public:
     void chosen(const std::vector<int32_t>& selected, const std::vector<int32_t>& deselected);
     // 258: die Abgewählten gehen, door -1 an ihren Platz im Lager, sonst durch diesen Ausgang dorthin.
     void send(int door);
+    // 172: was this companion left out of the last choice, and does he still stand here?
+    bool left_behind(int32_t handle_id) const;
     // Nach dem Betreten des Lagers: die Wartenden an ihre Plätze stellen, wenn das Raumskript sie nicht schon anlegt.
     void populate();
 

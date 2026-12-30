@@ -63,6 +63,7 @@ public:
     int32_t fn_161(int32_t name_ptr) override;  // create_char_from_preset
     int32_t is_char_at_pos(int32_t char_ptr, int32_t pos_ptr, int32_t radius) override;
     int32_t fn_140(int32_t handle_id) override;  // is_room_for_char
+    int32_t fn_172(int32_t handle_id) override;  // is_char_left_behind
     int32_t fn_258(int32_t door) override;       // abgewählte Gefährten ins Lager (game/camp.h)
     int32_t remove_char(int32_t char_ptr) override;
     int32_t load_anim(int32_t anim_name_ptr) override;
