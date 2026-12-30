@@ -102,8 +102,11 @@ struct SessionMods::Impl {
     void combat_events(int64_t now) {
         const game::CombatSystem* cs = s.combat();
         if (!cs) return;
-        for (const game::CombatEvent& e : cs->events()) {
-            if (e.tick < cursor || e.tick >= now) continue;
+        // A copy: a handler that hurts someone adds events to the list while we go through it.
+        std::vector<game::CombatEvent> events;
+        for (const game::CombatEvent& e : cs->events())
+            if (e.tick >= cursor && e.tick < now) events.push_back(e);
+        for (const game::CombatEvent& e : events) {
             const game::Actor* a = s.actor(e.target);
             if (!a) continue;
             switch (e.kind) {
