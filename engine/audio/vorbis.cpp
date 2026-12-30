@@ -72,6 +72,9 @@ VorbisSound::VorbisSound(ByteView file) : state_(new State) {
     if (!info || info->channels < 1 || info->channels > 2 || info->rate < 4000 || info->rate > 96000)
         throw std::runtime_error("Ogg: channels or rate not supported");
     if (frames < 0 || frames > kMaxSeconds * info->rate) throw std::runtime_error("Ogg: implausible length");
+    // In a short film with a picture stream vorbisfile starts behind the last sample (tests/data/colors_and_tone.ogv).
+    if (ov_pcm_tell(&state_->file) != 0 && ov_pcm_seek(&state_->file, 0) != 0)
+        throw std::runtime_error("Ogg: the start cannot be found");
     channels_ = uint16_t(info->channels);
     rate_ = uint32_t(info->rate);
     frames_ = uint32_t(frames);

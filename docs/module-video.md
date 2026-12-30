@@ -141,6 +141,8 @@ Belegt an den Dateien:
 
 Selbst gebauter Clip `tests/data/three_colors.ogv` (3 Bilder, 36 x 20, Test `video_theora_clip`) prüft Ausschnitt, Farbe, Zurückspringen und kaputte Dateien ohne Spieldaten.
 
+**Without an AVI** (checked on 2026-12-30 on GOG 1.23 for the Mac, English): this release has the four movies only as `.ogv`. Then rate, length and sound come from the `.ogv` as well (`engine/video/ogv_sound.h` on libvorbis, `VideoView::open_ogv`). Picture and sound are equally long to 0.2 s in all four (test `ogv_movies_with_sound`). `intro.ogv` has 10,907 pictures of 640 x 224 at 25 a second, as the English Windows release. Tests without game data: `ogv_sound`, and `video_program_ogv_without_avi` (macOS and Linux), which starts the game and looks at the picture.
+
 Grenzen: Jedes Bild braucht alle davor, Zurückspringen beginnt von vorn. Gezählt wird ein Paket je Bild; eine Datei, die wiederholte Bilder ganz weglässt (ffmpeg 7 tut das), liefe voraus, die GOG-Dateien tun das nicht. Farbe wird aus 4:2:0 durch Wiederholen hochgerechnet (BT.601, Videopegel). Nicht gemessen: Dekodierzeit auf XP.
 
 ## Gewandelte Filme

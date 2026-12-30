@@ -25,7 +25,7 @@ class VideoAudio;
 //   .avi  Indeo 3.2 wird nicht dekodiert (docs/module-video.md). Das Bild kommt aus der .ogv daneben, die die
 //         GOG-Fassungen mitbringen (video/theora_film.h), sonst aus der gewandelten Fassung
 //         (tools/convert_videos.py, video/converted_video.h: MJPEG, Ton kopiert), der Ton aus dem AVI. Ohne beides
-//         nur Ton mit Fortschrittsbalken.
+//         nur Ton mit Fortschrittsbalken. If there is no AVI at all, picture and sound come from the .ogv.
 // Ton: nach start_audio() über engine/audio (video/video_audio.h, Kategorie Film); die AVI-Uhr folgt dem Ton.
 class VideoView {
 public:
@@ -57,6 +57,8 @@ private:
     void on_audio(const PcmBlock& b);
     void setup_room(const GameData& data, const std::string& rel);
     void restart_avi(double wall);
+    std::string ogv_name() const;
+    bool open_ogv(const std::string& path);
     void open_theora(const std::string& path);
     void open_converted(const std::string& conv);
     bool feed_avi_audio(double until);
@@ -67,7 +69,8 @@ private:
     std::unique_ptr<MappedFile> file_;
     std::unique_ptr<SmackerDecoder> smk_;
     std::unique_ptr<AviFile> avi_;
-    std::unique_ptr<AviAudioDecoder> avi_audio_;
+    std::unique_ptr<FilmSound> sound_;  // of the AVI, or of the .ogv if there is no AVI
+    double fps_ = 0;                    // of the AVI or the .ogv
     // Bild eines AVI (.ogv oder gewandelte Fassung); sound_file_: Datei des Tons, wenn es nicht das Original ist.
     std::unique_ptr<MappedFile> picture_file_;
     std::unique_ptr<FilmPicture> picture_;

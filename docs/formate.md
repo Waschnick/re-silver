@@ -20,7 +20,7 @@ Unter `silver/` liegen 10.284 Dateien (1,63 GB): `chars/` (Figuren, Animationen)
 | `.wav` | 3.231 | Ton und Sprache | offen |
 | `.smg` | 359 | addition of the GOG releases: the Smacker films again, packed with LZ4 | proven; taken where a copy has no `.smk`, as the GOG release for the Mac (`docs/module-video.md`, "SMG") |
 | `.ogg` | 3,231 | addition of the GOG releases: every WAV again as Ogg Vorbis | proven; taken where a copy has no WAV, as the GOG release for the Mac (`docs/module-ton.md`) |
-| `.ogv` | 4 | addition of the GOG releases: the AVI movies as Theora | proven, the engine takes the picture from them (`docs/module-video.md`) |
+| `.ogv` | 4 | addition of the GOG releases: the AVI movies as Theora | proven, the engine takes the picture from them, and the sound too where a copy has no AVI, as the GOG release for the Mac (`docs/module-video.md`) |
 
 Die GOG-Exe ist eine Portierung auf SDL2 und OpenGL (`sdl2.dll`, `shaders/`), mit der Engine hier hat sie nichts zu tun.
 

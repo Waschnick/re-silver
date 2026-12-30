@@ -1,8 +1,8 @@
 # Ein Testprogramm aus allen tests/*.cpp. Jede Datei registriert ihre Fälle mit SILVER_TEST (check.h).
 file(GLOB SILVER_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
 if(WIN32)
-  # Starts the built launcher as a program; test_quiet allows no start of it from a test on Windows.
-  list(FILTER SILVER_TEST_SOURCES EXCLUDE REGEX "/test_launcher_program\\.cpp$")
+  # Start the built launcher and the built game; test_quiet allows no start of them from a test on Windows.
+  list(FILTER SILVER_TEST_SOURCES EXCLUDE REGEX "/test_(launcher|video)_program\\.cpp$")
 else()
   # Nur unter Windows prüfbar: Fenster per GDI und Fensternachrichten, Setup, Job-Object. (Die SDL-Tastenbelegung prüft anvil.)
   list(FILTER SILVER_TEST_SOURCES EXCLUDE REGEX "/test_(display|setup|mem_limit|menu_window|unicode_path)\\.cpp$")
@@ -12,7 +12,7 @@ target_link_libraries(silver_test PRIVATE silver_engine silver_setup_check silve
 # test_launcher liest die Parser in app/, engine/game/settings.cpp und launcher/ aus den Quellen.
 target_compile_definitions(silver_test PRIVATE SILVER_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 if(NOT WIN32)
-  # tests/test_launcher_program.cpp starts both, looked for beside the test: CMAKE_RUNTIME_OUTPUT_DIRECTORY.
+  # tests/test_launcher_program.cpp and test_video_program.cpp start both, looked for beside the test: CMAKE_RUNTIME_OUTPUT_DIRECTORY.
   add_dependencies(silver_test re_silver_launcher silver)
 endif()
 if(WIN32)

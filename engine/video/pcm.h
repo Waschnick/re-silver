@@ -20,4 +20,20 @@ struct PcmBlock {
 
 using PcmCallback = std::function<void(const PcmBlock&)>;
 
+// Sound of a film that is decoded ahead of the picture: AviAudioDecoder (video/avi.h) or OgvSound (video/ogv_sound.h).
+class FilmSound {
+public:
+    FilmSound() = default;
+    FilmSound(const FilmSound&) = delete;
+    FilmSound& operator=(const FilmSound&) = delete;
+    FilmSound(FilmSound&&) = delete;
+    FilmSound& operator=(FilmSound&&) = delete;
+    virtual ~FilmSound() = default;
+    // Decodes the next block and hands it to the callback, if there is one; false at the end.
+    virtual bool next(const PcmCallback& cb) = 0;
+    virtual void rewind() = 0;
+    // Seconds decoded so far.
+    virtual double seconds_done() const = 0;
+};
+
 }  // namespace silver
