@@ -10,6 +10,8 @@ sh tools/build-mac.sh -t        # baut nach .local/bin-mac und lässt silver_tes
 .local/bin-mac/silver -shell -data <spielordner>
 ```
 
+For other Macs: `sh tools/build-package.sh <version>` builds one program for Apple silicon and Intel, macOS 11 or newer, with SDL2 linked in, and packs game, launcher, LICENSE and NOTICE into `.local/package/re-silver-<version>-macos-universal.tar.gz`. It fails if a program needs a library that is not part of macOS. The programs have only an ad-hoc signature: a downloaded copy is stopped by Gatekeeper until the player allows it.
+
 Das erste Konfigurieren lädt anvil (gemeinsamer Code, fester Tag in `CMakeLists.txt`) von GitHub und braucht Netz. Gegen einen lokalen anvil-Checkout: `ANVIL_DIR=<pfad> sh tools/build-mac.sh -t` (setzt `FETCHCONTENT_SOURCE_DIR_ANVIL`).
 
 Spielordner: GOG-Fassung 1.23 deutsch, der Ordner mit `silver/`, `fixed.pal` und `options.pal`. `silver_test` verlangt dazu `silver.exe` im selben Ordner (liest daraus Texte). The GOG release for the Mac works too: the folder is `Silver.app/Contents/Resources`, or a copy of its content (then the credits have no texts, their program stays behind in `Contents/MacOS`). Spielstände und `silver.ini` liegen neben dem Programm.

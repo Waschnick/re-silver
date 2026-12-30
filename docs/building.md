@@ -35,6 +35,10 @@ sh tools/build-linux.sh -t
 
 Packages and how to start it: [linux.md](linux.md).
 
+## Package for other computers
+
+`sh tools/build-package.sh <version>` on macOS and Linux: SDL2 is linked in, the result lies in `.local/package`. See [macos.md](macos.md) and [linux.md](linux.md).
+
 ## Checks
 
 | Command | What it does |
