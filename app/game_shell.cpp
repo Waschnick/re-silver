@@ -33,6 +33,7 @@
 #include "game/story.h"
 #include "game/teleport.h"
 #include "game/window_input.h"
+#include "game_check.h"
 #include "game_coop.h"
 #include "game_items_ui.h"
 #include "game_story.h"
@@ -51,16 +52,13 @@
 #include "ui/ui_assets.h"
 #include "video_view.h"
 #include "world/exits.h"
-#ifdef _WIN32
-#include "game_check.h"
-#endif
 
 namespace silver {
 
 using namespace silver::game;
 using State = ShellFlow::State;
 
-// Ohne -data: neben der Exe, sonst launcher.ini oder GOG (setup/game_check.h, Karte 4030). macOS: neben dem Programm.
+// Ohne -data: neben der Exe, sonst launcher.ini, sonst (Windows) GOG (setup/game_check.h, Karte 4030).
 std::string default_data_dir() {
 #ifdef _WIN32
     std::string exe = exe_directory();
@@ -72,7 +70,7 @@ std::string default_data_dir() {
     WideCharToMultiByte(CP_ACP, 0, dir.c_str(), -1, narrow, sizeof(narrow), nullptr, nullptr);
     return narrow;
 #else
-    return exe_directory();
+    return setup::pick_game_dir(exe_directory());
 #endif
 }
 
