@@ -8,6 +8,7 @@
 
 #include "core/bytes.h"
 #include "core/vec3.h"
+#include "re/mod_manifest.h"
 
 namespace silver::game {
 
@@ -69,6 +70,13 @@ public:
         const uint32_t n = u32();
         if (n > r_.remaining()) fail("Zeichenkette abgeschnitten");
         return r_.chars(n);
+    }
+    // Name of a game file or a part of its path, may be empty. A state comes from a file or from another player and
+    // must not lead out of the folder of the game.
+    std::string file_name() {
+        std::string name = str();
+        if (!name.empty() && !re::is_safe_relative_path(name)) fail("Dateiname unzulässig");
+        return name;
     }
     // Number of elements that need at least min_bytes each (0: not checked).
     size_t count(size_t min_bytes = 1) {

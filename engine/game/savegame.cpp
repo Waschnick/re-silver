@@ -265,7 +265,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
         throw std::runtime_error("Spielstand: Zustand in Version " + std::to_string(version) + ", erwartet bis " +
                                  std::to_string(kSessionStateVersion));
     // Erst alles lesen, dann ersetzen.
-    const std::string room = r.str();
+    const std::string room = r.file_name();
     const int variant = version >= 6 ? r.i32() : 0;  // vor Version 6 lud der Kern immer <raum>.pak
     const int64_t tick = r.i64();
     const int scroll_x = r.i32(), scroll_y = r.i32();
@@ -273,7 +273,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     const int force_x = r.i32(), force_y = r.i32();
     const int32_t input_system = r.i32();
     const int room_changes = r.i32();
-    const std::string music = r.str();
+    const std::string music = r.file_name();
     const int32_t next_handle = r.i32(), next_handle_id = r.i32();
     const int primary = r.i32();
     const int32_t david = r.i32();
@@ -291,8 +291,8 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
         a.handle = r.i32(), a.handle_id = r.i32();
         a.id = r.str();
         a.hero = r.b(), a.enemy = r.b(), a.gone = r.b();
-        a.stand_anim = r.str(), a.stand_frames = r.u32();
-        a.anim = r.str(), a.anim_frames = r.u32();
+        a.stand_anim = r.file_name(), a.stand_frames = r.u32();
+        a.anim = r.file_name(), a.anim_frames = r.u32();
         a.frame = r.f32();
         a.one_shot = r.b();
         a.position = r.vec();
@@ -322,7 +322,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
 
     std::vector<RoomAnim> anims(r.count(20));
     for (RoomAnim& a : anims) {
-        a.handle = r.i32(), a.name = r.str(), a.path = r.str();
+        a.handle = r.i32(), a.name = r.str(), a.path = r.file_name();
         a.x = r.i32(), a.y = r.i32(), a.loop = r.b();
         a.start_tick = r.i64(), a.frames = r.i32(), a.frame_ms = r.f64();
         if (version >= 6) a.flag_ptr = r.i32(), a.paused = r.b();
@@ -381,7 +381,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     for (int32_t& d : script.data) d = r.i32();
 
     std::vector<std::string> api_anims(r.count(4));
-    for (std::string& n : api_anims) n = r.str();
+    for (std::string& n : api_anims) n = r.file_name();
     const int32_t next_sound = r.i32(), next_room_anim = r.i32();
     NullApi::State ns;
     for (size_t n = r.count(8); n > 0; --n) {

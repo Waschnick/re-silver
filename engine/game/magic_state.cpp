@@ -20,7 +20,7 @@ void write_look(StateWriter& o, const SpriteLook& l) {
 
 SpriteLook read_look(StateReader& in) {
     SpriteLook l;
-    l.sheet = in.str();
+    l.sheet = in.file_name();
     l.anim = in.i32(), l.first = in.i32(), l.count = in.i32();
     l.blend = EffectBlend(in.u8());
     l.alpha_map = in.i32();
@@ -164,7 +164,7 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         p.pos = in.vec(), p.dest = in.vec();
         p.start = in.i64();
         p.look = read_look(in);
-        p.model = in.str();
+        p.model = in.file_name();
         p.beam = in.b();
         if (version >= 2) p.power = in.i32();
     }
