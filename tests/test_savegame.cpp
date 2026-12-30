@@ -13,6 +13,7 @@
 #include "core/file.h"
 #include "game/combat.h"
 #include "game/dialog_runner.h"
+#include "game/game_api_impl.h"
 #include "game/game_session.h"
 #include "game/magic.h"
 #include "game/savegame.h"
@@ -160,10 +161,11 @@ SILVER_TEST_DATA(savegame_before_face_point) {
     GameSession loaded(data);
     loaded.new_game();
     load_session(loaded, {state.data(), state.size()});
-    check(loaded.primary_actor()->face_point.x == mark.x && save_session(loaded) == state, "version 26: the point too");
+    check(loaded.primary_actor()->face_point.x == mark.x && save_session(loaded) == state, "the point too");
 
     const size_t size = state.size();
     check(silver::test::drop_face_points(state, s) && size - state.size() == 2 * 13, "two figures without a point");
+    state.resize(state.size() - 4);  // version 27: depth tiles of the room, none here
     state[0] = 25;
     load_session(loaded, {state.data(), state.size()});
     check(loaded.state_hash() == s.state_hash() && loaded.primary_actor()->face_point.x == 0,
@@ -376,6 +378,30 @@ SILVER_TEST_DATA(savegame_room_anim_order) {
     GameSession b(data);
     load_session(b, {state.data(), state.size()});
     check(order(b) == drawn, "nach dem Laden dieselbe Zeichenreihenfolge: " + order(b));
+}
+
+// chains/wozroom in state 3 opens its gate at once: the script puts a set of depth tiles in (78). It stays after
+// loading and is gone in the next room.
+SILVER_TEST_DATA(savegame_depth_sets) {
+    GameData data(game_dir);
+    GameSession s(data);
+    s.start_in("chains/wozroom", -1, 3);
+    s.tick();
+    const std::vector<int32_t> open = {0};
+    check(s.depth_sets() == open, "wozroom: the script has put set 0 in");
+    GameApiImpl api(s);
+    api.fn_78(0);
+    api.fn_78(-1);
+    api.fn_78(int32_t(s.room().data.occlusion.sets.size()));
+    check(s.depth_sets() == open, "once is enough, and a number the room does not have is left out");
+    const std::vector<uint8_t> state = save_session(s);
+    GameSession b(data);
+    load_session(b, {state.data(), state.size()});
+    check(b.depth_sets() == open, "still there after loading");
+    check(save_session(b) == state, "saved again: the same bytes");
+    s.debug_goto("chains/hall");
+    s.tick();
+    check(s.room().name == "chains/hall" && s.depth_sets().empty(), "another room starts without");
 }
 
 // Karte #3386: Tastenbelegung (Vorgaben = bisherige Tasten, Tausch bei doppelter Taste, silver.ini hin und zurück).

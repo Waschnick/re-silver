@@ -620,6 +620,17 @@ int32_t GameApiImpl::char_exit_door(int32_t char_ptr, int32_t door_number) {
     return 0;
 }
 
+// 78 (Mac program 0x9c3fc): set n of the extra depth tiles takes the place of the tiles of the room, until the room is
+// loaded again. The scripts call it when a door has opened: without it the hero stays hidden behind the closed one.
+int32_t GameApiImpl::fn_78(int32_t set) {
+    handled(78);
+    if (!s_.room_ || set < 0 || size_t(set) >= s_.room_->data.occlusion.sets.size()) return 0;
+    auto& list = s_.depth_sets_;
+    list.erase(std::remove(list.begin(), list.end(), set), list.end());  // the last one lies on top
+    list.push_back(set);
+    return 0;
+}
+
 // 160: Raumanimation <name>.smk im Raumordner an SMACKER_X/Y (Spielvariablen 22, 23; docs/module-video.md).
 int32_t GameApiImpl::play_2d_anim(int32_t anim_name_ptr, int32_t on_repeat, int32_t /*a2*/, int32_t play_flag_ptr) {
     handled(160);

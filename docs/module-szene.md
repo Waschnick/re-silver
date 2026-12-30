@@ -74,7 +74,7 @@ Begründung für Punkt 2 (Befund an den Daten, Deutung vermutet): Auf offenem Bo
 
 Befund, offen: Die Tiefe des Bodens laut Abschnitt 3 stimmt nicht überall mit der Kameratiefe des Bodens aus Abschnitt 4 überein. In palace/s_throne liegen die Übergänge rund 300 Einheiten (rund 6 %) hinter dem gerechneten Boden, gleichmäßig über mehrere Kacheln. Über 95 Räume (Mitte jeder großen Bodenfläche, Übergang 3 Pixel über dem Fuß) ist der Median der Raummediane +68, in vielen Räumen liegt er innerhalb ±50 (chains/bigroom1 28, gno/libarea1 6, gno/teleroom 27, palace/s_room_2 17), in anderen weit daneben (haven/pondend 2017), dort oft weil die Mitte der Fläche unter einem Gegenstand liegt. Ob die Lagen mit einer anderen Kamera oder einem Versatz erzeugt wurden, ist offen; die Auswertung lief als Erkundung außerhalb des Tests. Punkt 2 macht die Darstellung von solchen Versätzen nach vorn unabhängig.
 
-Offen: Ob das Original je Pixel oder mit einer Tiefe je Figur (Fußpunkt) prüft; Wahl der Nachbarlage innerhalb des Lagenbereichs (Fehler höchstens ein Lagenabstand, meist 32 Einheiten; der Test hält den Grenzfall fest); Zusatzsätze der Verdeckung (Raumanimationen) werden nicht genutzt.
+Offen: Ob das Original je Pixel oder mit einer Tiefe je Figur (Fußpunkt) prüft; Wahl der Nachbarlage innerhalb des Lagenbereichs (Fehler höchstens ein Lagenabstand, meist 32 Einheiten; der Test hält den Grenzfall fest).
 
 ## Farben
 

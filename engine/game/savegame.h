@@ -47,7 +47,8 @@ constexpr uint32_t kSaveVersion = 1;
 // Version 24 (29.12.2026): Actor::player, the guest who leads a hero (co-op). Older ones stay readable.
 // Version 25 (30.12.2026): names given by function 265. Older ones stay readable.
 // Version 26 (31.12.2026): the point a hero faces (Actor::face_point). Older ones stay readable.
-constexpr uint32_t kSessionStateVersion = 26;  // 7: Befehlslisten der Figuren (game/char_script.h)
+// Version 27 (01.01.2027): depth tiles put in by the script (78, open doors). Older ones stay readable.
+constexpr uint32_t kSessionStateVersion = 27;  // 7: Befehlslisten der Figuren (game/char_script.h)
 
 // Plätze: das Handbuch (S. 4) nennt keine Zahl, sagt aber "To scroll through the saved game slots, use the up and
 // down cursor keys", also mehr Plätze als die Liste auf einmal zeigt. 20 ist eigene Wahl (offen).
