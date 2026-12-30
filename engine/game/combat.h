@@ -92,6 +92,7 @@ struct Fighter {
     bool ai = true;         // eigenes Verhalten (Gegner, Gefährten); fn_1(x, -1) und freeze_enemy halten an
     bool alarmed = false;   // hat einen Gegner bemerkt oder wurde freigelassen (fn_2): sucht im ganzen Raum
     bool halted = false;    // 201: ein Skript hat alle Gegner angehalten, bis 218
+    bool noticed = false;   // sees or has nearby an opponent (136, combat_sight.cpp)
     bool list_off = false;  // Verhaltensmodul 13 aus: die Befehlsliste (game/char_script.h) ruht
     int32_t forced = 0;     // char_attack: Ziel, bis fn_214
     int32_t target = 0;     // aktuelles Ziel der KI
@@ -236,6 +237,9 @@ public:
     // All who aim at the figure lose it (ring 76).
     void lose_sight(int32_t handle);
     bool is_golem(int32_t handle) const;
+    // 136 and 135 (combat_sight.cpp): has it noticed an opponent, and is it in a fight?
+    bool has_noticed(int32_t handle) const;
+    bool in_fight(int32_t handle) const;
     struct GolemCall {
         int32_t enemy_type = 0;
         Vec3 pos;
@@ -332,6 +336,9 @@ private:
     void take_marks(const Fighter& f, const Actor& a);
     bool marked(int32_t handle, uint32_t field, int32_t mark) const;
     static bool in_special(const Fighter& f);
+    // What figures notice (combat_sight.cpp)
+    bool sees(const Actor& a, const Actor& t) const;
+    void look_around(Fighter& f, const Actor& a);
     // Attack round (combat_round.cpp)
     void join_round(Fighter& f);
     void end_turn(Fighter& f);

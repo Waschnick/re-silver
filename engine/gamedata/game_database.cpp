@@ -289,6 +289,9 @@ void load_character(const GameData& data, const AnimIndex& index, const GameData
         s.armour = ds->field(3, 44);
         s.body_height = ds->field(3, 48);
         s.body_radius = ds->field(3, 52);
+        s.sight_far = ds->field_or(3, 60, s.sight_far);
+        s.sight_near = ds->field_or(3, 64, s.sight_near);
+        s.sight_angle = ds->field_or(3, 144, s.sight_angle);
         c.has_stats = s.hp != 0 || s.level != 0 || s.strength != 0;
         const int32_t inv = ds->global("global_inventory_p");
         if (ds->is_address(inv))

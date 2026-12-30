@@ -51,6 +51,12 @@ public:
     // Objektfeld des Figurenobjekts: Zeiger (Art 4 a) und Byteversatz.
     int32_t field(uint32_t ptr, uint32_t offset) const { return vars_.object_field(kObject, ptr, offset); }
 
+    // The same, `fallback` when the script has not set the field (a 0 counts as set).
+    int32_t field_or(uint32_t ptr, uint32_t offset, int32_t fallback) const {
+        const auto it = vars_.object_fields().find({kObject, ptr, offset});
+        return it == vars_.object_fields().end() ? fallback : it->second;
+    }
+
     bool is_address(int32_t v) const { return vm_->is_data_address(v); }
     int32_t word(int32_t address, int32_t index = 0) const { return vm_->read_word(address, index); }
     std::string str(int32_t address) const { return vm_->read_string(address); }

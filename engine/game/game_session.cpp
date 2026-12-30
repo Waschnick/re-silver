@@ -668,12 +668,16 @@ void GameSession::set_shots(const Command& c) {
     }
 }
 
-bool GameSession::strike_along(const Vec3& from, const Vec3& to) {
-    if (!room_) return false;
-    const ShotHit h = shot_hit(room_->data.geometry, room_->walk.plane_normals, from, to, [this](int exit) {
+ShotHit GameSession::first_face(const Vec3& from, const Vec3& to) const {
+    if (!room_) return {};
+    return shot_hit(room_->data.geometry, room_->walk.plane_normals, from, to, [this](int exit) {
         const int32_t flags = door_flags(exit);
         return !(flags & 8) && (flags & (GameVars::kDoorLocked | GameVars::kDoorBlocked));
     });
+}
+
+bool GameSession::strike_along(const Vec3& from, const Vec3& to) {
+    const ShotHit h = first_face(from, to);
     if (!h.hit) return false;
     if (h.kind >= 18 && h.kind <= 25) {
         static const uint32_t collision = global_index("global_collision_type");

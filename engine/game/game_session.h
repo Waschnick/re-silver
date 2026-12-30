@@ -310,6 +310,8 @@ public:
     // Lebende Gegner im Raum (Liste f, wie get_num_of_enemies) und ob der erste Held zu einem hinlaufen kann.
     std::vector<const Actor*> foes() const;
     bool reachable_by_party(const Actor& a) const;
+    // First face of the room between two points, doors only while they are closed (shot_hit).
+    ShotHit first_face(const Vec3& from, const Vec3& to) const;
 
     // Zähler je Skriptfunktion: von der Engine bedient / an einen Platzhalter (Sink) gegeben. Unbekanntes zählt
     // die NullApi (unhandled_counts).

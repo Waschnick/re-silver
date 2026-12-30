@@ -28,5 +28,23 @@ Ausgelagert aus `docs/module-kampf.md`.
 | 266 | `set_char_lvl` | `rules::stats_at_level` aus den Grundwerten der Figur (höchstens Stufe 16), Leben und Magie voll | belegt, Exe 0x48bea0 |
 | 25 | `func_19(Figur, Ziel)` | zum Ziel gehen, 120 davor stehen | vermutet: davhouse wartet danach mit `is_char_at_pos(..., 300)` |
 | 109, 223 | `func_6d`, `resume_conversation` | `DialogRunner` (`docs/module-dialoge.md`) | Beleg: `grafug` hat BREAK1, BREAK2, ..., das Skript wartet nach `start_dialog` auf 1, nach jedem `resume_conversation` auf 2, 3, 4; der Übungskampf läuft damit durch (Test) |
+| 135 | `is_char_not_fighting(figure)` | 1 in no attack round: no target from `char_attack`, no place in the round of a target | proven (Mac program `0xb71c5`); a shooter leaves the round here as in the original |
+| 136 | `has_char_noticed_enemy(figure)` | see below | proven (Mac program `0x5d63c`) |
+| 208 | `get_num_of_projectiles()` | shots of `CombatSystem` and spells of `MagicSystem` on their way | proven (Mac program `0xb720c`: the list of 209) |
+
+## What a figure notices (136)
+
+`engine/game/combat_sight.cpp`, after behaviour module 0 of the original (Mac program `0x5d93d`, `0x5d538`, `0x5d304`):
+
+- Every 10 ticks foes look for heroes and the golem, all others for foes. The dead and the hidden are not noticed.
+- Nearer than `character_stats_p + 64` (500 when the script of the figure says nothing) it notices everybody.
+- Nearer than `+ 60` (2000) it notices who is within `+ 144` degrees (50) to each side of its view, when no face of the
+  room is between the heads. Doors count while they are closed.
+- Module 0, key 3 in `chartemp.sct` replaces the angle, so does `func_106(figure, 0, 3, angle)`.
+- A frozen figure (`freeze_enemy`) notices nobody.
+
+Own simplifications: the original looks from the head and in its direction, here the eyes are at 9/10 of the height and
+look where the body looks. Module 1, with which the figures of a group tell each other, is missing; the five rooms that
+turn it on do not ask 136. The behaviour of the enemies themselves (`choose_target`) still has its own distance.
 
 Nicht umgesetzt: die Bereichsprüfungen `func_d1`/`func_8a` (wecken in swamp7 die Sumpfwesen; ohne sie wachen angehaltene Feinde erst auf, wenn sie getroffen werden, eigene Regel), `fn_23` (func_17, vermutet "drehe dich zu"), Fallenlassen von Gegenständen (`EnemyItem::dropped`).
