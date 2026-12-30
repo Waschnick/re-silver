@@ -342,13 +342,15 @@ void load_hero_table(const GameData& data, GameDatabase& db) {
                             ds.word(hl, i * 7 + 4)};
         if (spot.x || spot.y || spot.z) db.camp_spots.push_back(spot);
     }
-    // handle_names_p: Sätze zu 7 Wörtern {Name, Bits, ?, ?, Anzeigename oder 0, zweiter Name oder 0, Zeiger} bis
-    // Name 0. Kennung = (Nummer + 1) x 65536 (belegt: DAVID ist der erste Satz, die Skripte nennen David 65536).
+    // handle_names_p: Sätze zu 7 Wörtern {Name, Bits, Speicherplätze, ?, Anzeigename oder 0, zweiter Name oder 0,
+    // Zeiger} bis Name 0. Kennung = (Nummer + 1) x 65536 (belegt: DAVID ist der erste Satz, die Skripte nennen David
+    // 65536).
     const int32_t t = ds.global("handle_names_p");
     for (int i = 0; i < 512 && ds.is_address(t + i * 28 + 24); ++i) {
         int32_t name = ds.word(t, i * 7);
         if (!ds.is_address(name)) break;
         const std::string n = lower(ds.str(name));
+        db.figure_slots.push_back(ds.word(t, i * 7 + 2));  // 1, large ones 2 or 3 (Mac program 0x1160c6)
         for (CharacterInfo& c : db.characters)
             if (c.name == n && c.handle < 0) {
                 c.handle = (i + 1) * 65536;

@@ -321,6 +321,22 @@ int32_t GameApiImpl::is_char_handle_in_level(int32_t char_handle_id) {
     return 0;
 }
 
+// 140 (Mac program 0xf54e9): is there still room for a figure of this kind? The original keeps 15 memory slots for the
+// figures of a room and takes one for the golem at the start (0xf4d53). A figure holds one, a large one two or three,
+// until it is taken out of the room (0xa46e0). The scripts ask before each create_enemy, so that the figures appear one
+// after the other. Two differences: the original wants the slots of a large figure side by side, and it reads the
+// number of the next kind here, while the creation (0x1160c6) reads the right one.
+int32_t GameApiImpl::fn_140(int32_t handle_id) {
+    handled(140);
+    constexpr int kSlots = 14;
+    const GameDatabase* db = s_.chars_.database();
+    int used = 0;
+    for (const auto& kv : s_.actors_)
+        if (!kv.second.gone && !(s_.combat() && s_.combat()->is_golem(kv.first)))
+            used += db ? db->slots_of(kv.second.handle_id) : 1;
+    return used + (db ? db->slots_of(handle_id) : 1) <= kSlots;
+}
+
 // 112 get_david_char beginnt die Aufzählung der Gruppe (erster Held, David), 126 get_next_char_from_list liefert den
 // nächsten Helden, am Ende 0 (belegt: while(david) { ...; david = get_next_char_from_list() } in lmetalon/black_in,
 // palace/s_room_2, outro/e_onship SCRIPT_7 ordnet so VAR_0 David, VAR_1 und VAR_2 den Gefährten zu).

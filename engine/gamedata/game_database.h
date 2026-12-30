@@ -383,6 +383,7 @@ struct GameDatabase {
     GolemLevel golem_levels[3];
     std::vector<EnemyType> enemies;
     std::vector<CampSpot> camp_spots;                    // Plätze der Gefährten im Rebellenlager
+    std::vector<int> figure_slots;                       // charstat.sct, memory slots by kind of figure (figure_room)
     std::vector<std::string> move_slot_names;            // gen_anim.sct, 165 Plätze
     std::vector<std::vector<AttackAnim>> attack_groups;  // gen_anim.sct, 5 Gruppen x 28 Plätze
     std::vector<std::string> extra_templates;            // extra.sct (Geschossmodelle)
@@ -390,6 +391,8 @@ struct GameDatabase {
     ScriptRefs refs;
     std::vector<std::string> warnings;  // Auffälligkeiten beim Laden
 
+    // Memory slots a figure takes, by its number for the scripts (kind << 16). An unknown kind takes one.
+    int slots_of(int32_t handle_id) const;
     const CharacterInfo* character(const std::string& name) const;  // Ordnername, Groß/klein egal
     const ItemInfo* item(int id) const;
     const ItemInfo* item_by_key(const std::string& key) const;

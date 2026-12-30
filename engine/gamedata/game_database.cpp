@@ -303,6 +303,11 @@ void load_character(const GameData& data, const AnimIndex& index, const GameData
 
 }  // namespace
 
+int GameDatabase::slots_of(int32_t handle_id) const {
+    const int64_t kind = (int64_t(handle_id) >> 16) - 1;  // the first record is kind 1, DAVID
+    return kind >= 0 && kind < int64_t(figure_slots.size()) ? figure_slots[size_t(kind)] : 1;
+}
+
 const CharacterInfo* GameDatabase::character(const std::string& name) const {
     const std::string n = lower(name);
     for (const CharacterInfo& c : characters)
