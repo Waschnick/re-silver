@@ -3,6 +3,7 @@
 // Feldfolge fest, little-endian wie x86; read wirft bei zu kurzen oder unplausiblen Daten, ohne etwas zu ändern.
 #include <cstring>
 #include <stdexcept>
+#include <string>
 
 #include "game/magic.h"
 #include "game/state_bytes.h"
@@ -58,6 +59,19 @@ template <typename K, typename V>
 void write_map_i64(StateWriter& o, const std::map<K, V>& m) {
     o.count(m.size());
     for (const auto& kv : m) o.i32(int32_t(kv.first)), o.i64(int64_t(kv.second));
+}
+
+// Orb and level index tables when a spell is cast.
+int read_orb(StateReader& in) {
+    const int orb = in.i32();
+    if (orb < -1 || orb >= kOrbCount) throw std::runtime_error("Magic in the savegame: orb " + std::to_string(orb));
+    return orb;
+}
+
+int read_level(StateReader& in) {
+    const int level = in.i32();
+    if (level < 0 || level > 2) throw std::runtime_error("Magic in the savegame: level " + std::to_string(level));
+    return level;
 }
 
 }  // namespace
@@ -136,11 +150,11 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
     for (size_t n = in.count(8); n > 0; --n) {
         const int32_t k = in.i32();
         HeroMagic& h = heroes[k];
-        h.orb = in.i32();
-        for (int& l : h.level) l = in.i32();
+        h.orb = read_orb(in);
+        for (int& l : h.level) l = read_level(in);
         h.mp_fraction = in.f32();
         h.ready_tick = in.i64();
-        h.last_orb = in.i32();
+        h.last_orb = read_orb(in);
     }
     std::vector<Effect> effects(in.count(16));
     for (Effect& e : effects) {
@@ -160,7 +174,8 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
     std::vector<Projectile> projectiles(in.count(16));
     for (Projectile& p : projectiles) {
         p.handle = in.i32(), p.caster = in.i32(), p.target = in.i32();
-        p.orb = in.i32(), p.level = in.i32();
+        p.orb = read_orb(in);
+        p.level = in.i32();  // the speed for the bolts of enemies, so no range
         p.pos = in.vec(), p.dest = in.vec();
         p.start = in.i64();
         p.look = read_look(in);
@@ -171,7 +186,7 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
     std::vector<Pending> pending(in.count(16));
     for (Pending& p : pending) {
         p.caster = in.i32(), p.target = in.i32();
-        p.orb = in.i32(), p.level = in.i32();
+        p.orb = read_orb(in), p.level = read_level(in);
         p.area = in.b();
         p.point = in.vec();
         p.fire = in.i64();

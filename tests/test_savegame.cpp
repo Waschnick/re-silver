@@ -646,6 +646,39 @@ SILVER_TEST_DATA(savegame_magic_in_flight) {
     check(a.state_hash() == b.state_hash(), "gleicher Zustand 60 Takte nach dem Laden");
 }
 
+// Orb and level come out of the file and index tables: a savegame with others is refused, not loaded and then crashed
+// on.
+SILVER_TEST_DATA(savegame_magic_out_of_range) {
+    const GameData data(game_dir);
+    GameSession s(data);
+    s.start_in("gno/boilarea", 0);
+    s.magic().give_orb(1, 0);
+    s.magic().equip(s.primary_actor()->handle, 1);
+    std::vector<uint8_t> state;
+    s.magic().write_state(state);
+    const auto refused = [&](size_t at, int32_t value) {
+        std::vector<uint8_t> changed = state;
+        std::memcpy(&changed.at(at), &value, sizeof(value));
+        try {
+            s.magic().read_state({changed.data(), changed.size()}, false);
+        } catch (const std::exception&) {
+            return true;
+        }
+        return false;
+    };
+    // version, orbs, uses, number of heroes; then the first hero: handle, orb, a level for each orb
+    const ByteView v(state.data(), state.size());
+    size_t at = 4;
+    at += 4 + 4 * size_t(v.read<uint32_t>(at));
+    at += 4 + 8 * size_t(v.read<uint32_t>(at));
+    check(v.read<uint32_t>(at) > 0, "a hero with magic");
+    const size_t orb = at + 8, level = orb + 4;
+    check(v.read<int32_t>(orb) == 1, "his orb");
+    check(!refused(orb, 1) && !refused(orb, -1) && !refused(orb, 7) && !refused(level, 2), "values of the game");
+    check(refused(orb, 8) && refused(orb, -2) && refused(orb, 100000000), "unknown orb");
+    check(refused(level, 3) && refused(level, -1) && refused(level, -100000000), "unknown level");
+}
+
 // Spielstand Version 5: mitten im Kampf speichern (ein Hieb läuft, Gegner verletzt, Gegner-KI greift an), in eine
 // andere Session laden, mit denselben Befehlen weiterspielen: gleicher Ausgang (Lebenspunkte, Tote, Zustand).
 SILVER_TEST_DATA(savegame_combat_midfight) {
