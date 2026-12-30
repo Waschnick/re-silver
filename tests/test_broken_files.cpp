@@ -29,6 +29,7 @@
 #include "check.h"
 #include "core/file.h"
 #include "core/rnc.h"
+#include "edition.h"
 #include "game/game_session.h"
 #include "game/savegame.h"
 #include "mac_program.h"
@@ -40,6 +41,7 @@
 #include "video/avi.h"
 #include "video/converted_video.h"
 #include "video/jpeg.h"
+#include "video/ogv_sound.h"
 #include "video/room_anim.h"
 #include "video/smacker.h"
 #include "video/theora_film.h"
@@ -678,6 +680,13 @@ SILVER_TEST_DATA(broken_films) {
     const GameData data(game_dir);
     for (const char* file : {"levels/gno/boilarea/doordump.smk", "levels/gno/boilarea/oneframe.smk"})
         read_changed(file, game_file(data, file), {200, kWholeFile, {}}, read_smacker);
+    if (silver::test::edition_of(game_dir).mac) {
+        read_changed("info.ogv", game_file(data, "intro/info.ogv"), {20, 0x4000, {}}, [](ByteView b) {
+            TheoraFilm(b).frame(0);
+            OgvSound(b).next(PcmCallback());
+        });
+        return;
+    }
     read_changed("info.avi", game_file(data, "intro/info.avi"), {20, 0x1000, {}}, read_avi);
     const std::string converted = converted_video_path(data, "intro/info.avi", "");
     if (file_exists(converted))

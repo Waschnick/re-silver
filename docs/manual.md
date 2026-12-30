@@ -8,6 +8,7 @@ Your own installed copy of Silver (1999). re-silver reads its files and never ch
 |---|---|
 | GOG 1.23 German (build 22789) | the one that is tested most |
 | GOG 1.23 English and Russian (build 22789) | the automated run finishes them (one seed each, 2026-12-20), nobody has played them by hand |
+| GOG 1.23 English for the Mac (build 22833) | on macOS and Linux the test suite passes and the automated run finishes it (2026-12-30), nobody has played it by hand. The game folder is `Silver.app/Contents/Resources` |
 | Disc releases, other languages | not tested, the setup reports them as unknown |
 
 Texts that re-silver adds itself are German for the German release and English for all others.

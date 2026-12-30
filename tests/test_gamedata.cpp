@@ -14,6 +14,7 @@
 #include "assets/sprite_sheet.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "gamedata/data_script.h"
 #include "gamedata/game_database.h"
 #include "gamedata/rules.h"
@@ -196,8 +197,10 @@ SILVER_TEST_DATA(gamedata_items) {
               db.item(32)->key == "H_POTION" && db.item(48) && db.item(48)->key == "W_SHIELD" && db.item(56) &&
               db.item(56)->key == "GOLD_KEY",
           "Gegenstände 0, 16, 32, 48, 56: F_MAGIC, S_SWORD, H_POTION, W_SHIELD, GOLD_KEY");
-    check(db.item(16) && db.item(16)->text == "Kurzschwert" && db.item(16)->has_damage && db.item(16)->damage[0] == 7 &&
-              db.item(16)->damage[3] == 10 && db.item(16)->reach == 160,
+    check(db.item(16) &&
+              db.item(16)->text == silver::test::edition_of(game_dir).by_language("Kurzschwert", "Short Sword") &&
+              db.item(16)->has_damage && db.item(16)->damage[0] == 7 && db.item(16)->damage[3] == 10 &&
+              db.item(16)->reach == 160,
           "Kurzschwert: Text aus global.eng, Schaden 7 5 5 10, Reichweite 160");
     check(db.item(55) && db.item(55)->value_a == 10000 && db.item(48)->value_a == 40,
           "Schildstärke Holz 40, Diamant 10000");

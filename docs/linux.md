@@ -18,7 +18,7 @@ SILVER_GAME_DIR=<game folder> sh tools/build-linux.sh -i   # copies game and lau
 
 The first configure loads anvil (shared code, fixed tag in `CMakeLists.txt`), libogg, libtheora and libvorbis from the net.
 
-Game folder: the files of your own installation (the GOG release, installed on Windows or unpacked), the folder with `silver/`, `fixed.pal` and `options.pal`. Upper and lower case of the file names does not matter. The game is called `re-silver` there, because the data has a folder `silver`. Without `SILVER_GAME_DIR` the script takes `game_dir` of `.local/machine.json`, else `~/Games/silver`.
+Game folder: the files of your own installation (the GOG release, installed on Windows or unpacked), the folder with `silver/`, `fixed.pal` and `options.pal`. Of the GOG release for the Mac this is `Silver.app/Contents/Resources`. Upper and lower case of the file names does not matter. The game is called `re-silver` there, because the data has a folder `silver`. Without `SILVER_GAME_DIR` the script takes `game_dir` of `.local/machine.json`, else `~/Games/silver`.
 
 ## Launcher
 
@@ -29,6 +29,8 @@ Game folder: the files of your own installation (the GOG release, installed on W
 The CI (`.github/workflows/platforms.yml`) builds everything with clang on Ubuntu 24.04, runs the launcher tests with the normal build and all tests without game data with the sanitizers of clang. Left out are the cases for Win32 only: `test_display`, `test_setup`, `test_mem_limit`, `test_menu_window`, `test_unicode_path`.
 
 Tried on Ubuntu 24.04 (x86_64, WSL2, clang 18, software OpenGL, no visible screen), with the GOG release 1.23 German on a file system that tells upper from lower case: the whole test suite passes, the launcher finds the data beside it, and Play starts the game with the chosen settings.
+
+With the GOG release for the Mac on Ubuntu 24.04 (arm64, Docker, clang 18, 2026-12-30, a file system that takes upper and lower case as the same) the whole test suite passes too, and the automated run reaches the credits.
 
 Not tried: a real Linux desktop (window, mouse, keyboard, fullscreen), a graphics card, Wayland, sound output, the folder dialog, Arch Linux and other distributions, gcc.
 

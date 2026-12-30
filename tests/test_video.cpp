@@ -18,16 +18,17 @@
 #include "check.h"
 #include "core/file.h"
 #include "core/fnv.h"
+#include "edition.h"
 #include "game/shell_flow.h"
-#include "game_check.h"
 #include "video/avi.h"
+#include "video/ogv_sound.h"
 #include "video/room_anim.h"
 #include "video/smacker.h"
 #include "video/theora_film.h"
-#include "widen.h"
 
 using namespace silver;
 using silver::test::check;
+using silver::test::edition_of;
 
 namespace {
 
@@ -105,6 +106,18 @@ void open_avi_film(const GameData& data, const std::string& name, bool gog, size
     check(!film.frame(0).empty(), ogv + ": first frame");
 }
 
+// The release for the Mac has no AVI, the .ogv is the whole film.
+void open_ogv_film(const GameData& data, const std::string& name, size_t& sounding) {
+    const std::string ogv = data.path("intro/" + name + ".ogv");
+    const MappedFile file(ogv);
+    TheoraFilm film(file.view());
+    check(!film.frame(0).empty(), ogv + ": first frame");
+    OgvSound sound(file.view());
+    size_t heard = 0;
+    check(sound.next([&](const PcmBlock& b) { heard += b.frames; }) && heard > 0, ogv + ": samples");
+    ++sounding;
+}
+
 // Frames a film with a broken 31st frame shows before it throws; -1 if it does not throw. The frame gets a palette
 // block of length 0.
 int frames_before_broken(std::vector<uint8_t> film) {
@@ -140,13 +153,16 @@ SILVER_TEST_DATA(report_movies) {
         }
     };
     for (const std::string& f : data.find("smk")) open(f, [&] { open_smacker_film(f, sounding); });
-    const bool gog = setup::check_game_dir(silver::test::widen(game_dir)).version.rfind(L"GOG", 0) == 0;
+    const bool gog = silver::setup::check_game_dir(silver::test::widen(game_dir)).version.rfind(L"GOG", 0) == 0;
+    const bool mac = edition_of(game_dir).mac;
     for (const char* name : {"info", "intro", "out2", "outcomp"})
-        open(name, [&] { open_avi_film(data, name, gog, sounding); });
+        open(name, [&] { mac ? open_ogv_film(data, name, sounding) : open_avi_film(data, name, gog, sounding); });
     check(opened > 4 && sounding > 0,
           std::to_string(opened) + " films opened, " + std::to_string(sounding) + " sound tracks");
 
-    // Broken data further in: the film opens and throws while it plays, see the next case.
+    // Broken data further in: the film opens and throws while it plays, see the next case. The .smg are built in
+    // another way, broken_smg changes them.
+    if (mac) return;
     const int shown = frames_before_broken(read_file(data.path("intro/silver2.smk")));
     check(shown == 30, "a film with a broken frame: " + std::to_string(shown) + " frames, then an exception");
 }
@@ -256,12 +272,16 @@ SILVER_TEST_DATA(smacker_all) {
         "Füllung %llu, größter Bitrest %zu\n",
         files.size(), frames, ring, palettes, (unsigned long long)blocks[0], (unsigned long long)blocks[1],
         (unsigned long long)blocks[2], (unsigned long long)blocks[3], max_unused);
-    check(files.size() == 362, "smk: 362 Dateien (" + std::to_string(files.size()) + ")");
+    // The release for the Mac has the films as .smg, without three of them (docs/module-video.md): each of the three
+    // has a ring frame that leads exactly to frame 0. The size of an .smg is checked by its decoder.
+    const bool mac = edition_of(game_dir).mac;
+    const size_t missing = mac ? 3 : 0;
+    check(files.size() == 362 - missing, "smk: 362 Dateien, Mac 359 (" + std::to_string(files.size()) + ")");
     check(bad == 0, "smk: alle Bilder aller Dateien dekodiert (" + std::to_string(bad) + " Fehler)");
-    check(versions.size() == 1 && versions.count(2), "smk: nur SMK2");
-    check(size_ok == files.size(), "smk: Kopf, Tabellen, Bäume und Bilder ergeben genau die Dateigröße");
+    check(versions.size() == 1 && versions.count(mac ? 0 : 2), mac ? "smk: nur SMG" : "smk: nur SMK2");
+    if (!mac) check(size_ok == files.size(), "smk: Kopf, Tabellen, Bäume und Bilder ergeben genau die Dateigröße");
     check(max_unused < 32, "smk: Videobitstrom jedes Bilds geht bis auf weniger als 32 Bit auf");
-    check(ring == 269, "smk: 269 Dateien mit Ringbild");
+    check(ring == 269 - missing, "smk: 269 Dateien mit Ringbild, Mac 266 (" + std::to_string(ring) + ")");
     // Smacker ist verlustbehaftet: das Ringbild führt nur ungefähr zu Bild 0 zurück (der Kodierer hat die Differenz
     // letztes -> erstes Bild eigenständig angenähert). Genau gleich in 182 Dateien; in den übrigen gleicht das
     // Ergebnis dem Ringbild, das ffmpeg 7.1.1 liefert (einmaliger Abgleich, docs/module-video.md).
@@ -270,7 +290,7 @@ SILVER_TEST_DATA(smacker_all) {
                   "smk: Ringbild führt zu Bild 0 zurück (%zu von %zu pixelgleich, %zu näher an Bild 0 als am letzten, "
                   "schlechteste %.1f %% gleich)",
                   ring_equal, ring, ring_closer, 100.0 * ring_min);
-    check(ring_equal == 182, ring_text);
+    check(ring_equal == 182 - missing, ring_text);
 }
 
 namespace {
@@ -308,7 +328,8 @@ SILVER_TEST_DATA(smacker_frame_hashes) {
         return;
     }
     // The table holds the films of one release, others may ship other ones: there a file on one side only is a note.
-    const bool same_release = setup::check_game_dir(silver::test::widen(game_dir)).version == L"GOG 1.23 German";
+    const bool same_release =
+        silver::setup::check_game_dir(silver::test::widen(game_dir)).version == L"GOG 1.23 German";
     const auto one_sided = [&](const std::string& text) {
         if (same_release)
             check(false, text);
@@ -378,6 +399,10 @@ SILVER_TEST_DATA(smacker_known) {
 SILVER_TEST_DATA(avi_headers) {
     GameData data(game_dir);
     std::vector<std::string> files = data.find("avi");
+    if (edition_of(game_dir).mac) {
+        check(files.empty(), "release for the Mac: no AVI, its films are in ogv_movies_with_sound");
+        return;
+    }
     // Nur die Originale direkt unter silver/intro zählen. Gewandelte Fassungen (tools/convert_videos.py, Unterordner
     // intro/re-silver oder anderswo) prüft tests/test_video_convert.cpp.
     const std::string intro_dir = lower(data.path("intro/"));
@@ -572,10 +597,18 @@ SILVER_TEST_DATA(room_anims) {
         scripts, calls, resolved, with_pos, inside, same_pal, match_n ? 100.0 * match_sum / match_n : 0.0, match_good,
         match_n, match_best, used, smk_used.size());
     // Jeder Raumordner einmal (list_rooms seit der Navigation ohne Doppelte für rep1.pak usw.).
-    check(calls == 325 && resolved == calls && with_pos == calls,
-          "room_anims: 325 Aufrufe play_2d_anim, alle mit SMK im Raumordner und SMACKER_X/Y davor");
+    // Not in the release for the Mac, each called once.
+    const std::vector<std::string> not_there = {"monarea/monleft/monleft", "rain/inwiztow/candle03",
+                                                "rain/to_dock/torch02"};
+    const bool mac = edition_of(game_dir).mac;
+    const size_t missing = mac ? not_there.size() : 0;
+    for (const std::string& film : not_there)
+        check(file_exists(data.path("levels/" + film + ".smk")) != mac, "room_anims: " + film + ", nicht auf dem Mac");
+    check(calls == 325 && resolved == calls - missing && with_pos == resolved,
+          "room_anims: 325 Aufrufe play_2d_anim, alle mit SMK im Raumordner und SMACKER_X/Y davor (Mac 322)");
     // 38 Raum-SMK nennt kein Skript (darunter "old*" und solche mit dem Namen des Raums); Verwendung offen.
-    check(smk_used.size() == 356 && used == 318, "room_anims: 318 der 356 SMK unter levels/ werden abgespielt");
+    check(smk_used.size() == 356 - missing && used == 318 - missing,
+          "room_anims: 318 der 356 SMK unter levels/ werden abgespielt (Mac 315 der 353)");
     check(inside == with_pos, "room_anims: alle Lagen liegen ganz im Hintergrund");
     check(match_n > 0 && match_good * 10 >= match_n * 9, "room_anims: mindestens 90 % gleichen dem Hintergrund");
     check(match_best * 10 >= match_n * 9, "room_anims: bei mindestens 90 % ist die Skriptlage die beste Lage");

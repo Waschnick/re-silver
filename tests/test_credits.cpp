@@ -10,6 +10,7 @@
 #include "assets/image.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "gfx/surface.h"
 #include "mac_program.h"
 #include "ui/credits.h"
@@ -62,6 +63,19 @@ SILVER_TEST(credits_program_place) {
 
 SILVER_TEST_DATA(credits_screen) {
     GameData data(game_dir);
+    if (silver::test::edition_of(game_dir).mac && !file_exists(ui::original_program(data))) {
+        // Only the data folder of Silver.app: its program with the texts is not here.
+        ui::Credits pictures(data);
+        std::vector<int> shown;
+        while (!pictures.done() && pictures.ticks() < 20000) {
+            pictures.tick();
+            if (pictures.picture() >= 0 && (shown.empty() || shown.back() != pictures.picture()))
+                shown.push_back(pictures.picture());
+        }
+        check(!pictures.has_text() && pictures.done() && shown == std::vector<int>({0, 1, 2, 3, 4, 5, 6, 7, 8}),
+              "release for the Mac without its program: the nine pictures, no text");
+        return;
+    }
     // Programm aus der Exe der GOG-Fassung: neun Bilder in dieser Folge, 88 Textzeilen, 172 Zeilen.
     // The program of the GOG release for the Mac has one blank line less before the first picture.
     const int lines = file_exists(data.root_path("silver.exe")) ? 172 : 171;

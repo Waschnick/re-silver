@@ -16,6 +16,7 @@
 #include "assets/script.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "game/dialog_codes.h"
 #include "game/dialog_runner.h"
 #include "game/dialog_speaker.h"
@@ -211,9 +212,16 @@ SILVER_TEST_DATA(dialog_script_events) {
     for (const auto& m : missing) std::printf("       fehlt: %s %s\n", m.first.c_str(), m.second.c_str());
     check(found.size() >= 580,
           fmt("%.0f Ereignisse aus start_dialog/load_*_dialog stehen in der ENG", double(found.size())));
-    check(missing.size() == 22,
+    const bool mac = silver::test::edition_of(game_dir).mac;
+    // English: most talks with the chronicler are there. In gno/gnosnake the ENG names it the wrong way round, CHRCAG.
+    const std::set<std::pair<std::string, std::string>> mac_missing = {{"gno/gnosnake", "CAGCHR:NULL"},
+                                                                       {"gno/screen1", "CHICHR:NULL"},
+                                                                       {"verdante/gorge", "S_DVDCAG:NULL"},
+                                                                       {"verdante/gorge", "S_DVDCHI:NULL"},
+                                                                       {"verdante/gorge", "S_DVDJUG:NULL"}};
+    check(mac ? missing == mac_missing : missing.size() == 22,
           fmt("%.0f fehlen in den ENG: Chronist (xxxCHR) in gnosnake, screen1, h_campbt, barrlink, "
-              "S_DVDCAG/CHI/JUG in gorge",
+              "S_DVDCAG/CHI/JUG in gorge (Mac 5)",
               double(missing.size())));
 
     // Jedes gefundene Ereignis mit dem DialogRunner starten (ENG des Raums ohne den Raum selbst zu laden).
@@ -248,6 +256,7 @@ SILVER_TEST_DATA(dialog_script_events) {
         for (const DialogEvent& e : kv.second.events) {
             const std::string n = upper(e.name);
             if (named.count({kv.first, n + ":" + upper(e.trigger)})) continue;
+            if (mac && kv.first == "gno/gnosnake" && n == "CHRCAG") continue;  // see above
             if (n.size() == 6 && codes.has_code(n.substr(0, 3)) && codes.has_code(n.substr(3))) {
                 ++click;
                 if (is_hero_code(n.substr(0, 3))) ++hero_first;

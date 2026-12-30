@@ -16,6 +16,7 @@
 #include "audio/mixer.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "video/avi.h"
 #include "video/converted_video.h"
 #include "video/jpeg.h"
@@ -24,6 +25,8 @@
 
 using namespace silver;
 using silver::test::check;
+using silver::test::Edition;
+using silver::test::edition_of;
 
 namespace {
 
@@ -495,14 +498,20 @@ SILVER_TEST(video_convert_reference) {
 // release, other languages have other pictures at these frame numbers.
 SILVER_TEST_DATA(video_theora_files) {
     const GameData data(game_dir);
+    const Edition edition = edition_of(game_dir);
     for (const ConvertedFilm& f : kFilms) {
         const std::string ogv = data.path(std::string("intro/") + f.name + ".ogv");
-        if (!file_exists(ogv)) {
+        if (!file_exists(ogv) && !edition.mac) {
             std::printf("     übersprungen: %s fehlt (keine GOG-Fassung)\n", ogv.c_str());
             continue;
         }
-        const MappedFile file(ogv), orig_file(data.path(std::string("intro/") + f.name + ".avi"));
-        const size_t orig = parse_avi(orig_file.view()).streams[0].chunks.size();
+        const MappedFile file(ogv);
+        // The release for the Mac has no AVI. Its English intro has one picture less than the German one.
+        size_t orig = f.frames - (std::string(f.name) == "intro" ? 1 : 0);
+        if (!edition.mac) {
+            const MappedFile avi(data.path(std::string("intro/") + f.name + ".avi"));
+            orig = parse_avi(avi.view()).streams[0].chunks.size();
+        }
         TheoraFilm film(file.view());
         check(film.width() == f.width && film.height() == f.height && film.frames_per_second() == 25.0 &&
                   film.frame_count() == orig,

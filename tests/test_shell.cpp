@@ -7,6 +7,7 @@
 #include "assets/game_data.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "game/game_session.h"
 #include "game/savegame.h"
 #include "game/shell_flow.h"
@@ -82,8 +83,11 @@ ui::UiInput key(int vk) {
 
 SILVER_TEST_DATA(shell_startup) {
     GameData data(game_dir);
-    for (const std::string& m : ShellFlow::startup_movies(true))
+    const bool mac = silver::test::edition_of(game_dir).mac;  // .ogv alone, no AVI
+    for (std::string m : ShellFlow::startup_movies(true)) {
+        if (mac && m.compare(m.size() - 4, 4, ".avi") == 0) m.replace(m.size() - 4, 4, ".ogv");
         check(file_exists(data.path(m)), "Startfilm vorhanden: " + m);
+    }
 
     ShellFlow f;
     f.start(true);
@@ -250,9 +254,11 @@ SILVER_TEST_DATA(shell_pages) {
     GameData data(game_dir);
     ui::UiAssets assets(data);
 
+    const silver::test::Edition edition = silver::test::edition_of(game_dir);
     ui::GameMenu m(assets);
     m.open(ui::GameMenu::Mode::Pause, true);
-    check(m.buttons().size() == 7 && m.buttons()[0].label() == "Weiter" && m.buttons()[5].label() == "Hauptmen\xFC",
+    check(m.buttons().size() == 7 && m.buttons()[0].label() == edition.by_language("Weiter", "Continue") &&
+              m.buttons()[5].label() == edition.by_language("Hauptmen\xFC", "Main"),
           "Spielmenü: Weiter, Speichern, Laden, Koop, Optionen, Hauptmenü, Spiel beenden");
     check(press(m, 0).kind == ui::GameMenuAction::Resume, "Weiter");
     check(press(m, 1).kind == ui::GameMenuAction::Save, "Speichern");
@@ -262,7 +268,8 @@ SILVER_TEST_DATA(shell_pages) {
     m.open(ui::GameMenu::Mode::Pause, false);
     check(!m.buttons()[1].enabled() && press(m, 1).kind == ui::GameMenuAction::None, "Speichern gesperrt");
     m.open(ui::GameMenu::Mode::GameOver, false);
-    check(m.buttons().size() == 3 && m.buttons()[0].label() == "Laden", "Gruppe besiegt: Laden, Hauptmenü, Beenden");
+    check(m.buttons().size() == 3 && m.buttons()[0].label() == edition.by_language("Laden", "Load"),
+          "Gruppe besiegt: Laden, Hauptmenü, Beenden");
 
     std::vector<ui::SaveSlotView> slots(4);
     slots[1].used = true, slots[1].name = "Alt", slots[1].place = "Davids Haus";

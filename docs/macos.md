@@ -12,7 +12,7 @@ sh tools/build-mac.sh -t        # baut nach .local/bin-mac und lässt silver_tes
 
 Das erste Konfigurieren lädt anvil (gemeinsamer Code, fester Tag in `CMakeLists.txt`) von GitHub und braucht Netz. Gegen einen lokalen anvil-Checkout: `ANVIL_DIR=<pfad> sh tools/build-mac.sh -t` (setzt `FETCHCONTENT_SOURCE_DIR_ANVIL`).
 
-Spielordner: GOG-Fassung 1.23 deutsch, der Ordner mit `silver/`, `fixed.pal` und `options.pal`. `silver_test` verlangt dazu `silver.exe` im selben Ordner (liest daraus Texte). Spielstände und `silver.ini` liegen neben dem Programm.
+Spielordner: GOG-Fassung 1.23 deutsch, der Ordner mit `silver/`, `fixed.pal` und `options.pal`. `silver_test` verlangt dazu `silver.exe` im selben Ordner (liest daraus Texte). The GOG release for the Mac works too: the folder is `Silver.app/Contents/Resources`, or a copy of its content (then the credits have no texts, their program stays behind in `Contents/MacOS`). Spielstände und `silver.ini` liegen neben dem Programm.
 
 ## Aufbau der Plattformschicht
 
@@ -38,6 +38,8 @@ Gemeinsamer Code (`app/`, `game/`, Rest von `engine/`) kennt nur `platform/os.h`
 ## Belegt
 
 Voller `silver_test` gegen die GOG-Daten auf dem Mac: 0 Fehler, 0 übersprungen (ohne die Windows-Tests `display`, `launcher`, `setup`, `mem_limit`, die nur Win32 prüfen). `-shell -skipintro` zeigt Film und Hauptmenü im Fenster, Ton öffnet über SDL (0 Aussetzer in 6 s).
+
+With the GOG release for the Mac (`Silver.app/Contents/Resources`, 2026-12-30): 0 failed, 0 skipped, the automated run reaches the credits.
 
 ## Offen
 
