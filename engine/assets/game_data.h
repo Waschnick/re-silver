@@ -28,7 +28,7 @@ public:
     const FileOverlay& overlay() const { return overlay_; }
     // Pfad relativ zu <root>/silver, z. B. "levels/menu.raw". Mit Overlay die Datei des Mods, die diesen Pfad ersetzt
     // (nur Dateien: Ordner kommen immer aus dem Spielverzeichnis, Räume kennt das Overlay nur über ihre Dateien).
-    // If there is no .wav of that name but the .ogg of the GOG releases, the path of that one.
+    // If there is no .wav or .smk of that name but the .ogg or .smg of the GOG releases, the path of that one.
     std::string path(const std::string& rel) const;
     // Pfad relativ zu <root> (fixed.pal, options.pal), mit Overlay wie path.
     std::string root_path(const std::string& rel) const;
@@ -49,8 +49,8 @@ public:
     // Palette der Oberfläche (Sprites), <root>/fixed.pal.
     std::string fixed_palette() const;
 
-    // Alle Dateien unter <root>/silver mit dieser Endung (ohne Punkt, Groß/klein egal), sortiert. "wav" also finds
-    // every .ogg that has no .wav beside it.
+    // Alle Dateien unter <root>/silver mit dieser Endung (ohne Punkt, Groß/klein egal), sortiert. "wav" and "smk" also
+    // find every .ogg and .smg that has no such file beside it.
     std::vector<std::string> find(const std::string& extension) const;
 
 private:

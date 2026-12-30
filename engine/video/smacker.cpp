@@ -1,8 +1,11 @@
 #include "video/smacker.h"
 
+#include <algorithm>
 #include <cstring>
 #include <stdexcept>
 #include <string>
+
+#include "video/smg.h"
 
 namespace silver {
 namespace {
@@ -180,6 +183,7 @@ double SmackerHeader::frame_ms() const {
 }
 
 SmackerHeader parse_smacker_header(ByteView file) {
+    if (is_smg(file)) return parse_smg_header(file);
     ByteReader r(file);
     std::string sig = r.chars(4);
     SmackerHeader h;
@@ -218,6 +222,11 @@ SmackerDecoder::SmackerDecoder(ByteView file) : file_(file) {
         t.rate = r & 0x00ffffffu;
     }
 
+    if (header_.version == 0) {
+        open_smg();
+        return;
+    }
+
     const size_t count = header_.frames + (header_.has_ring_frame() ? 1 : 0);
     ByteReader r(file, kSmackerHeaderSize);
     frame_sizes_.resize(count);
@@ -249,6 +258,10 @@ SmackerDecoder::SmackerDecoder(ByteView file) : file_(file) {
         throw;
     }
 
+    make_images();
+}
+
+void SmackerDecoder::make_images() {
     image_.width = int(header_.width);
     image_.height = int(header_.height);
     image_.pixels.assign(size_t(header_.width) * header_.height, 0);
@@ -257,6 +270,27 @@ SmackerDecoder::SmackerDecoder(ByteView file) : file_(file) {
         doubled_.height = image_.height * 2;
         doubled_.pixels.assign(image_.pixels.size() * 2, 0);
     }
+}
+
+void SmackerDecoder::open_smg() {
+    for (const SmgBlock& b : smg_blocks(file_, header_)) {
+        frame_offsets_.push_back(b.offset);
+        frame_sizes_.push_back(b.size);
+    }
+    make_images();
+}
+
+// Palette and picture are differences to the frame before, the first frame to zeros.
+void SmackerDecoder::decode_smg_frame(size_t index) {
+    if (2 * index >= frame_offsets_.size()) index = 0;  // a loop without a ring frame
+    if (index == 0) {
+        std::memset(palette_.rgb, 0, sizeof(palette_.rgb));
+        std::fill(image_.pixels.begin(), image_.pixels.end(), uint8_t(0));
+    }
+    const auto block = [&](size_t i) { return file_.sub(frame_offsets_[i], frame_sizes_[i]); };
+    add_smg_block(block(2 * index), palette_.rgb, sizeof(palette_.rgb), scratch_);
+    add_smg_block(block(2 * index + 1), image_.pixels.data(), image_.pixels.size(), scratch_);
+    if (header_.flags & 4) double_lines();
 }
 
 SmackerDecoder::~SmackerDecoder() {
@@ -281,6 +315,8 @@ bool SmackerDecoder::next_frame(bool loop) {
         }
         next = 0;
     }
+    // The ring frame of a .smg is only nearly frame 0, frame 1 needs the real one.
+    if (on_ring_ && header_.version == 0) decode_frame(0);
     decode_frame(size_t(next));
     current_ = next;
     on_ring_ = false;
@@ -288,6 +324,10 @@ bool SmackerDecoder::next_frame(bool loop) {
 }
 
 void SmackerDecoder::decode_frame(size_t index) {
+    if (header_.version == 0) {
+        decode_smg_frame(index);
+        return;
+    }
     ByteView frame = file_.sub(frame_offsets_[index], frame_sizes_[index] & ~3u);
     const uint8_t type = frame_types_[index];
     size_t pos = 0;
@@ -449,12 +489,15 @@ void SmackerDecoder::decode_video(ByteView data) {
         }
     }
     unused_bits_ = br.remaining();
-    if (header_.flags & 4) {
-        // Y-verdoppelt: jede Zeile zweimal zeigen.
-        for (int y = 0; y < int(header_.height); ++y)
-            for (int k = 0; k < 2; ++k)
-                std::memcpy(&doubled_.pixels[size_t(2 * y + k) * stride], pix + size_t(y) * stride, size_t(stride));
-    }
+    if (header_.flags & 4) double_lines();
+}
+
+// Y-verdoppelt: jede Zeile zweimal zeigen.
+void SmackerDecoder::double_lines() {
+    const size_t stride = header_.width;
+    for (size_t y = 0; y < header_.height; ++y)
+        for (size_t k = 0; k < 2; ++k)
+            std::memcpy(&doubled_.pixels[(2 * y + k) * stride], &image_.pixels[y * stride], stride);
 }
 
 }  // namespace silver

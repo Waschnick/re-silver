@@ -34,6 +34,7 @@
 #include "script/game_vars.h"
 #include "script/null_api.h"
 #include "script/vm.h"
+#include "smg_film.h"
 #include "ui/world_map.h"
 #include "video/avi.h"
 #include "video/converted_video.h"
@@ -565,6 +566,10 @@ SILVER_TEST(broken_jpeg_size) {
 SILVER_TEST(broken_theora_film) {
     const Bytes film = read_file(path_join(SILVER_SOURCE_DIR, "tests/data/three_colors.ogv"));
     read_changed("three_colors.ogv", film, {200, kWholeFile, repair_ogg}, read_theora);
+}
+
+SILVER_TEST(broken_smg) {
+    read_changed("smg", silver::test::small_smg(), {400, kWholeFile, {}}, read_smacker);
 }
 
 SILVER_TEST(broken_vorbis) {

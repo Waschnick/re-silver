@@ -25,7 +25,7 @@ Stand 02.12.2026, geprüft an der GOG-Fassung 1.23 deutsch (Build 22789). Meilen
 | `.smk` | 362 | 6 Zwischensequenzen unter `intro/` (boat2, boxrlo, eroom3, outroa, silver2, spindown), 356 Raumanimationen in den Raumordnern `levels/<gebiet>/<raum>/` |
 | `.avi` | 4 | `intro/`: intro (190 MB), info, out2, outcomp |
 
-`.smg` neben jeder SMK ist ein Zusatz der GOG-Fassung und wird nicht benutzt. Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
+`.smg` neben den SMK ist ein Zusatz der GOG-Fassung; die Engine nimmt sie nur, wo es keine SMK gibt (section "SMG"). Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
 
 ## Smacker
 
@@ -61,6 +61,24 @@ Palette: Länge in 4-Byte-Einheiten im ersten Byte; dann Befehle: Bit 7 = Eintr�
 - Abgleich mit ffmpeg 7.1.1 (einmalig, Skript im Scratchpad, über den Hilfsfall `smacker_dump` im Test): alle 361 Dateien außer `outroa.smk` (zu groß als Rohdatei), 19.288 Bilder einschließlich Ringbild, RGB pixelgleich. `outroa.smk` (2.039 Bilder) ist nur über den aufgehenden Bitstrom belegt.
 
 Nicht an echten Daten geprüft (kein Film hat Ton): der Tonteil des Dekoders (DPCM 8/16 Bit, Mono/Stereo, roh). Er ist nach Wiki und FFmpeg geschrieben und liefert über `PcmCallback`; Bink-Ton (SMK4) wird abgelehnt. SMK4-Vollblöcke (mit Untermodi) werden abgelehnt.
+
+## SMG: the Smacker films of the GOG release for the Mac
+
+Checked on 2026-12-30 on GOG 1.23 for the Mac, English. This release has no `.smk`, only 359 `.smg`. `GameData::path("….smk")` gives the `.smg` where there is no `.smk`, and `SmackerDecoder` reads both (`engine/video/smg.h`). Without them scripts wait for ever for a picture number: the run through the story stopped in gno/boilarea.
+
+Layout, little-endian. Head: i32 width, height, pictures, loop (1: a ring frame follows the last picture). Then for each picture two blocks, each with its size as i32: the palette (768 bytes) and the picture (width x height bytes), packed as [LZ4 blocks](https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md). Each byte is added (mod 256) to the one of the picture before, the first picture to zeros. `chains/cells/dooropen` says that it loops but has no ring frame.
+
+- All 359 have the pictures of the Windows release: number and hash of `tests/data/smacker_frames.tsv` are the same (test `smacker_frame_hashes`).
+- Three films of the Windows release are missing: `monarea/monleft/monleft`, `rain/inwiztow/candle03` and `rain/to_dock/torch02`. Their scripts start them as a loop and never look at them again, so nothing waits. The place stays as in the background picture.
+
+**Rate and doubled lines** are not in the file. `engine/video/smg_rates.inc` has them for the 215 films that do not run at 24 pictures a second. Where the numbers come from:
+
+- Every row was read from the head of the `.SMK` of the same path on disc 2 of the release for the Mac of 2000. That disc has all 362 films. For all 359 pairs width, height, number of pictures and the loop flag are equal, and the pictures too (test `smg_same_as_smk` on a folder with the files of both).
+- The rates on the disc are those of the Windows release as listed above, for all 362 films: 145 at -4166, 134 at -7100, 19 at -5555, 11 at -7142, 11 at -6666, 9 at -3333, 5 at 100. The two films with doubled lines are the same as well.
+- A row is found by the size of the file and a checksum over its first 1,024 bytes, so a renamed file is found too. 359 films give 354 different keys, films with the same key have the same rate.
+- A film without a row runs at 24 a second. Test `smg_rates` counts that no film of the release is missing in the table.
+
+Not proven: the GOG program seems to show all overlays at one speed, a new picture every second frame of 33 ms, about 15 a second (`Silver` of the Mac release, `0xda7e` and `0xec5d0`, read, not watched). The engine keeps to the rate of the film, as it does with the `.smk`.
 
 ## Raumanimationen: Lage im Raum
 

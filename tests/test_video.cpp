@@ -273,6 +273,17 @@ SILVER_TEST_DATA(smacker_all) {
     check(ring_equal == 182, ring_text);
 }
 
+namespace {
+
+// "levels/gno/boilarea/doordump.smk" for that film, also where a copy has it as .smg: the pictures are the same.
+std::string name_in_table(const std::string& file, const std::string& base) {
+    std::string rel = lower(file).substr(base.size());
+    if (rel.size() > 4 && rel.compare(rel.size() - 4, 4, ".smg") == 0) rel.back() = 'k';
+    return rel;
+}
+
+}  // namespace
+
 // Pins the decoded films to tests/data/smacker_frames.tsv, so that another decoder has to give the same frames.
 // SILVER_SMACKER_HASHES=<file> writes the table there instead of comparing.
 SILVER_TEST_DATA(smacker_frame_hashes) {
@@ -281,7 +292,7 @@ SILVER_TEST_DATA(smacker_frame_hashes) {
     base.pop_back();
     std::map<std::string, std::string> found;  // path below silver/ -> "frames<TAB>hash"
     for (const std::string& f : data.find("smk")) {
-        const std::string rel = lower(f).substr(base.size());
+        const std::string rel = name_in_table(f, base);
         try {
             found[rel] = frame_hash(f);
         } catch (const std::exception& e) {

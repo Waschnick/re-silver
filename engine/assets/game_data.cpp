@@ -26,10 +26,10 @@ void walk(const std::string& dir, const std::string& ext, std::vector<std::strin
     }
 }
 
-// The GOG release for the Mac has every sound only as .ogg, the ones for Windows have both. The readers tell them apart
-// by the content, so the name of the original is enough everywhere else.
+// The GOG release for the Mac has every sound only as .ogg and every Smacker film only as .smg, the ones for Windows
+// have both. The readers tell them apart by the content, so the name of the original is enough everywhere else.
 const char* other_format(const std::string& extension) {
-    return extension == "wav" ? "ogg" : nullptr;
+    return extension == "wav" ? "ogg" : extension == "smk" ? "smg" : nullptr;
 }
 
 std::string without_extension(const std::string& path) {

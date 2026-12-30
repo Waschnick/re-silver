@@ -26,7 +26,7 @@ namespace silver {
 // von 361 Dateien sind pixelgleich mit ffmpeg 7.1.1 (einmaliger Abgleich, docs/module-video.md).
 
 struct SmackerHeader {
-    int version = 2;  // 2 ("SMK2") oder 4 ("SMK4")
+    int version = 2;  // 2 ("SMK2") oder 4 ("SMK4"), 0: .smg (video/smg.h)
     uint32_t width = 0;
     uint32_t height = 0;
     uint32_t frames = 0;     // ohne Ringbild
@@ -96,7 +96,11 @@ public:
     struct Tree;
 
 private:
+    void make_images();
+    void double_lines();
+    void open_smg();
     void decode_frame(size_t index);
+    void decode_smg_frame(size_t index);
     void decode_palette(ByteView chunk);
     void decode_audio(int track, ByteView chunk, size_t frame_index);
     void decode_video(ByteView data);
@@ -107,7 +111,8 @@ private:
     std::vector<uint32_t> frame_offsets_;
     std::vector<uint32_t> frame_sizes_;
     std::vector<uint8_t> frame_types_;
-    Tree* trees_[4] = {};  // MMap, MClr, Full, Type
+    Tree* trees_[4] = {};           // MMap, MClr, Full, Type
+    std::vector<uint8_t> scratch_;  // .smg: unpacked block
     IndexedImage image_;
     IndexedImage doubled_;
     Palette palette_;
