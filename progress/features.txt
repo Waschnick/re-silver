@@ -31,6 +31,7 @@ Scripts | Gold of the party (134, 272) | items_ferry_to_deadgate
 
 Rooms | Room scenes and projection | scene_projection_room,scene_floor,scene_rooms
 Rooms | Occlusion by the scenery | scene_occlusion,room_anim_occlusion_sets
+Rooms | Open doors no longer cover the hero (78) | room_occlusion_apply_set,scene_open_door,savegame_depth_sets
 Rooms | Room animations | room_anims
 Rooms | Walking on the floor mesh | navigation_boilarea,navigation_all_rooms
 Rooms | Exits and room changes | game_exit,story_probes

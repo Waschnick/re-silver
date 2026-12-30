@@ -40,7 +40,7 @@ Vermutet:
 
 - Die Lagen sind nur dort angelegt, wo Figuren stehen können: Kacheln mitten auf freiem Boden haben keine Lagen (gno/boilarea Zeile 10), denn Boden vor den Füßen verdeckt eine stehende Figur nie.
 - Regel für eine Figur in Tiefe z (`RoomOcclusion::hides`): Lage mit der kleinsten Tiefe >= z nehmen, ist das Pixel dort frei, verdeckt der Hintergrund; liegt z hinter allen Lagen, gilt die fernste; Kachel ohne Lagen verdeckt nie. Die Wahl der Nachbarlage ist ungeprüft (Fehler höchstens eine Lage).
-- Zusatzsätze: Ersatzkacheln je Bild einer Raumanimation (gno/courtyrd hat eine `courtyrd.smk` im Raumordner, palace/s_circle keine; Bildzahl und Lage nicht gegengeprüft).
+- Extra sets: script function 78(n) puts set n over the tiles of the room until the room is loaded again (Mac program 0x9c3fc, `RoomOcclusion::apply_set`). Doors do it once when they are open; gno/courtyrd does it for each of the 19 pictures of its animation, palace/s_circle for every second one of 90 (45 sets).
 - In 5 Räumen (rain/aftastep, aftsquar, aftsroad, ritearch, winter/bridges) laufen die Tiefen über 32767 bzw. unter 0; als 16.16 in 32 Bit gerechnet ist das ein Überlauf. Der Leser vergleicht deshalb als Differenz. In lmetalon/boar sind die Tiefen der Kacheln 560 bis 599 ungeordnet (offen).
 
 ## Abschnitt 4: Geometrie
@@ -110,5 +110,4 @@ Bilder (Bilderordner, Entwicklungsrechner, 02.12.2026): `m2-overlay-gno-boilarea
 
 - Abschnitt 4: Inhalt von Raster, Dreiecksliste und Block nach den Flächen. Laufdaten, Türsätze und Ebenen: `docs/module-navigation.md` (dort auch, was davon offen ist).
 - Abschnitt 3: Wahl der Nachbarlage in `hides` gegen das Original prüfen, sobald Figuren stehen (Meilenstein 3); Bedeutung des Kopfwerts 256; lmetalon/boar Kacheln 560 bis 599.
-- Zusatzsätze der Verdeckung mit den Raumanimationen (SMK, Meilenstein 7) verbinden.
 - Nebenbefund außerhalb dieses Moduls (behoben, `docs/module-navigation.md`): `list_rooms` liefert jeden Raumordner einmal, `GameData::room_pak` nimmt bei fehlendem `<raum>.pak` das erste PAK des Ordners (`rain/scaledn1` hat nur `rep1.pak`). Wann `rep1.pak` als zweiter Zustand eines Raums gilt, ist offen.

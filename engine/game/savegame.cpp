@@ -226,6 +226,8 @@ std::vector<uint8_t> SaveAccess::save(const GameSession& s, Purpose purpose) {
         for (const Vec3& p : t.targets) w.vec(p);
     }
     w.i32(s.doors_.frames), w.i32(s.doors_.index), w.i32(s.doors_.unreachable), w.b(s.doors_.open);  // Version 19
+    w.count(s.depth_sets_.size());                                                                   // Version 26
+    for (const int32_t n : s.depth_sets_) w.i32(n);
     return w.bytes();
 }
 
@@ -502,6 +504,8 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     if (version >= 19) doors.frames = r.i32(), doors.index = r.i32(), doors.unreachable = r.i32(), doors.open = r.b();
     if (doors.index < 0 || doors.index > kMaxCounter)
         throw std::runtime_error("Spielstand: Nummer des Gegners an den Türen unplausibel");
+    std::vector<int32_t> depth_sets(version >= 26 ? r.count(4) : 0);
+    for (int32_t& n : depth_sets) n = r.i32();
     if (r.remaining() != 0) throw std::runtime_error("Spielstand: Daten hinter dem Zustand");
     if (primary < 0 || (!party.empty() && primary >= int(party.size())))
         throw std::runtime_error("Spielstand: primärer Held außerhalb der Gruppe");
@@ -533,6 +537,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     s.party_ = std::move(party);
     s.actors_ = std::move(actors);
     s.room_anims_ = std::move(anims);
+    s.depth_sets_ = std::move(depth_sets);  // apply_set refuses a number the room does not have
     s.waypoints_ = std::move(waypoints);
     s.room_memory_ = std::move(memory);
     s.history_->rooms_ = std::move(history);

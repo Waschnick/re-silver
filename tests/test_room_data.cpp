@@ -218,3 +218,31 @@ SILVER_TEST_DATA(room_data_boilarea) {
     check(std::fabs(rd.camera.lens_mm - 38.283f) < 0.01f && std::fabs(rd.camera.film_mm - 43.566f) < 0.01f,
           "boilarea: Brennweite 38,28 mm, Filmbreite 43,57 mm");
 }
+
+// Script function 78: the tiles of an extra set take the place of those of the room (made up, 3 x 2 tiles).
+SILVER_TEST(room_occlusion_apply_set) {
+    const auto tile = [](int x, int y, int32_t depth) {
+        OcclusionTile t;
+        t.x = 32 * x, t.y = 32 * y;
+        t.layers.resize(1);  // nothing set: a figure behind `depth` is covered
+        t.layers[0].depth_fixed = depth << 16;
+        return t;
+    };
+    RoomOcclusion occ;
+    occ.tiles_x = 3, occ.tiles_y = 2;
+    for (int y = 0; y < 2; ++y)
+        for (int x = 0; x < 3; ++x) occ.tiles.push_back(tile(x, y, 100));
+    OcclusionSet set;
+    set.tile_x = 2, set.tile_y = 0, set.tiles_w = 2, set.tiles_h = 2;  // its right column is outside of the room
+    for (int y = 0; y < 2; ++y)
+        for (int x = 2; x < 4; ++x) set.tiles.push_back(tile(x, y, 1000 + x + 10 * y));
+    occ.sets.push_back(set);
+    const auto depths = [&] {
+        std::string s;
+        for (const OcclusionTile& t : occ.tiles) s += std::to_string(int(t.layers[0].depth())) + " ";
+        return s;
+    };
+    check(!occ.apply_set(1) && !occ.apply_set(-1) && depths() == "100 100 100 100 100 100 ", "no such set: no change");
+    check(occ.apply_set(0) && depths() == "100 100 1002 100 100 1012 ", "set 0 is in: " + depths());
+    check(occ.tile_at(70, 40)->x == 64 && occ.tile_at(70, 40)->y == 32, "the tile still knows its place");
+}

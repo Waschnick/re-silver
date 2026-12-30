@@ -14,6 +14,8 @@
 #include "assets/sprite_sheet.h"
 #include "check.h"
 #include "core/file.h"
+#include "game/game_api_impl.h"
+#include "game/game_session.h"
 #include "gfx/model_draw.h"
 #include "gfx/rasterizer.h"
 #include "gfx/surface.h"
@@ -178,6 +180,45 @@ SILVER_TEST_DATA(scene_projection_room) {
     const bool big_rastered = ok && raster_centroid(bs, c, sx, sy, 4.0f * bd / bs.projection().focal_px, rx, ry);
     check(big_rastered && std::fabs(rx - bx) < 0.6f && std::fabs(ry - by) < 0.6f,
           fmt("chains/wozroom (960 x 1280) mit Ausschnitt: Pixel %.1f,%.1f, Rasterer %.1f,%.1f", bx, by, rx, ry));
+}
+
+// A hero in the doorway: hidden while the depth tiles are those of the closed door, visible once the script has put the
+// open one in (78). Places from the walk mesh, straight behind the door.
+SILVER_TEST_DATA(scene_open_door) {
+    const GameData gd(game_dir);
+    LoadedModel david;
+    load_model(gd, "chars/david/david.chr", david);
+    struct Door {
+        const char* room;
+        float x, y, z;  // y: near the floor, tunlpas has two above each other
+    };
+    for (const Door& d : {Door{"winter/icecave4", 2740, 0, -7131}, Door{"gno/entouter", 1789, 0, 627},
+                          Door{"rain/tunlpas", -2375, -997, 1901}}) {
+        game::GameSession s(gd);
+        s.start_in(d.room);
+        game::GameApiImpl api(s);
+        LoadedRoom room;
+        load_room(gd, d.room, room);
+        const RoomScene scene(room.pak, room.data);
+        SceneActor a;
+        a.model = &david.model;
+        a.pose = model_rest_pose(david.model);
+        check(s.room().mesh.ground({d.x, d.y, d.z}, a.position),
+              std::string(d.room) + ": floor in the doorway" + fmt(" at height %.0f", a.position.y));
+        SceneOptions opt;
+        opt.shadows = false;
+        Surface screen(scene.width(), scene.height());
+        const auto hidden = [&] {
+            const SceneStats st = scene.draw(screen, 0, 0, {a}, opt);
+            return st.figure_pixels ? 100.0 * double(st.hidden_pixels) / double(st.figure_pixels) : -1.0;
+        };
+        const double closed = hidden();
+        api.fn_78(0);
+        for (const int32_t n : s.depth_sets()) room.data.occlusion.apply_set(n);
+        const double open = hidden();
+        check(closed > 90 && open >= 0 && open < 10,
+              std::string(d.room) + fmt(": %.0f %% of David hidden before, %.0f %% after", closed, open));
+    }
 }
 
 SILVER_TEST_DATA(scene_occlusion) {
