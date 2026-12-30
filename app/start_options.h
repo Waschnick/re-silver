@@ -33,6 +33,9 @@ struct StartOptions {
 // `args` is the command line without the program name.
 StartOptions read_start_options(const std::vector<std::string>& args);
 
+// -check or -version: the answer goes to another program, which would wait behind a message box.
+bool only_answers(const std::vector<std::string>& args);
+
 // For the parsers of the game and the viewers: whether app/main.cpp has already used `option`. Takes its value.
 bool skip_start_option(const std::string& option, const std::function<std::string()>& next);
 

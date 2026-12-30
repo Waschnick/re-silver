@@ -20,7 +20,6 @@
 #include "platform/quiet.h"
 #endif
 
-#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
@@ -283,10 +282,8 @@ static int run_app() {
     const std::vector<std::string> args(process_argv() + 1, process_argv() + process_argc());
     // Automatische Läufe (Bildbeleg, Zeitlimit, Eingabeskript) im Hintergrund: kein Vollbild, kein Fokus, Maus frei
     // (platform/window.h, hides_window). Von Hand: -background oder SILVER_BACKGROUND=1.
-    // -check and -version answer another program, which would wait behind a message box.
-    const bool asked = std::any_of(args.begin(), args.end(),
-                                   [](const std::string& a) { return a == "-check" || a == "-version"; });
-    if (asked || hides_window(args, std::getenv("SILVER_BACKGROUND"))) set_process_env("SILVER_BACKGROUND", "1");
+    if (only_answers(args) || hides_window(args, std::getenv("SILVER_BACKGROUND")))
+        set_process_env("SILVER_BACKGROUND", "1");
     std::string game_dir;
     try {
         const StartOptions start = read_start_options(args);

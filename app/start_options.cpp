@@ -1,5 +1,6 @@
 #include "start_options.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <stdexcept>
 
@@ -27,6 +28,10 @@ StartOptions read_start_options(const std::vector<std::string>& args) {
         }
     }
     return o;
+}
+
+bool only_answers(const std::vector<std::string>& args) {
+    return std::any_of(args.begin(), args.end(), [](const std::string& a) { return a == "-check" || a == "-version"; });
 }
 
 bool skip_start_option(const std::string& option, const std::function<std::string()>& next) {
