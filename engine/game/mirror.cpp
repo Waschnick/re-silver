@@ -48,7 +48,7 @@ void SaveAccess::read_dialog(StateReader& r, DialogRunner& d) {
         d.folder_ = folder, d.topic_ = topic;
     }
     d.step_ = r.u32();
-    d.line_start_ = r.i64(), d.speech_ticks_ = r.i32();
+    d.line_start_ = r.ticks(), d.speech_ticks_ = r.i32();
     d.speech_path_ = r.str();
     d.partner_ = r.i32();
     d.candidates_.resize(r.count(4));

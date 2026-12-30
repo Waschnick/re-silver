@@ -127,11 +127,11 @@ ItemsState ItemsState::read(ByteView in) {
         PotionEffect e;
         e.hero = r.capped_str();
         e.type = r.i32();
-        e.until_tick = r.i64();
+        e.until_tick = r.ticks();
         s.effects.push_back(e);
     }
     s.picked_up = r.i32();
-    s.picked_up_until = r.i64();
+    s.picked_up_until = r.ticks();
     for (uint32_t i = 0, n = version >= 2 ? r.capped_count() : 0; i < n; ++i) {
         std::vector<int32_t>& kept = s.stored[r.i32()];
         for (uint32_t k = 0, m = r.capped_count(); k < m; ++k) kept.push_back(r.i32());

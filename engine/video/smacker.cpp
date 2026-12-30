@@ -323,6 +323,14 @@ bool SmackerDecoder::next_frame(bool loop) {
     return true;
 }
 
+int64_t play_to(SmackerDecoder& film, int64_t shown, int64_t wanted, bool loop) {
+    const int64_t round = film.frame_count();
+    // One round has to be decoded in full, a picture is the difference to the one before.
+    if (loop && round > 0 && wanted - shown > 2 * round) shown += ((wanted - shown) / round - 1) * round;
+    while (shown < wanted && film.next_frame(loop)) ++shown;
+    return shown;
+}
+
 void SmackerDecoder::decode_frame(size_t index) {
     if (header_.version == 0) {
         decode_smg_frame(index);

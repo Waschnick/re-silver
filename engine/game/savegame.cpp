@@ -267,7 +267,8 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     // Erst alles lesen, dann ersetzen.
     const std::string room = r.str();
     const int variant = version >= 6 ? r.i32() : 0;  // vor Version 6 lud der Kern immer <raum>.pak
-    const int64_t tick = r.i64();
+    const int64_t tick = r.ticks();
+    if (tick < 0) throw std::runtime_error("Spielstand: Takt unplausibel");
     const int scroll_x = r.i32(), scroll_y = r.i32();
     const bool force_scroll = r.b();
     const int force_x = r.i32(), force_y = r.i32();
@@ -324,9 +325,9 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     for (RoomAnim& a : anims) {
         a.handle = r.i32(), a.name = r.str(), a.path = r.str();
         a.x = r.i32(), a.y = r.i32(), a.loop = r.b();
-        a.start_tick = r.i64(), a.frames = r.i32(), a.frame_ms = r.f64();
+        a.start_tick = r.ticks(), a.frames = r.i32(), a.frame_ms = r.f64();
         if (version >= 6) a.flag_ptr = r.i32(), a.paused = r.b();
-        if (version >= 14) a.drawn_tick = r.i64();  // älter: 0, also Reihenfolge der Liste wie bisher
+        if (version >= 14) a.drawn_tick = r.ticks();  // älter: 0, also Reihenfolge der Liste wie bisher
         // Vor 21 stand bei einer wartenden Animation der Takt des Anlegens: sie wartete immer auf dem ersten Bild.
         if (version < 21 && a.paused) a.start_tick = tick;
     }
@@ -487,7 +488,7 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     int32_t force_speed = 0, force_follow = 0;
     if (version >= 13) force_speed = r.i32(), force_follow = r.i32();
     int64_t local_timer = 0;
-    if (version >= 17) local_timer = r.i64();
+    if (version >= 17) local_timer = r.ticks();
     std::vector<HeroTeleport> teleports;
     if (version >= 18) {
         for (size_t n = r.count(24); n > 0; --n) {

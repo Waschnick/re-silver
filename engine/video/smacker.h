@@ -123,4 +123,9 @@ private:
     PcmCallback audio_cb_;
 };
 
+// Decodes on from picture `shown` to picture `wanted` and returns the number reached. Both count from 1 through all
+// rounds of a looping film. Of many missing rounds only the last is decoded: `wanted` comes from the time in a
+// savegame.
+int64_t play_to(SmackerDecoder& film, int64_t shown, int64_t wanted, bool loop);
+
 }  // namespace silver

@@ -59,8 +59,11 @@ void SpriteAnimPlayer::step() {
 }
 
 void SpriteAnimPlayer::advance_ticks(uint64_t ticks) {
+    // The program has fewer places than this, so by then it halted or goes round in its loop. From there on whole
+    // rounds are left out: the time may come from a savegame, walking through a huge one would take for ever.
+    size_t steps = 0;
     while (ticks > 0 && !halted_) {
-        uint64_t left = delay_ - tick_in_frame_;
+        const uint64_t left = delay_ - tick_in_frame_;
         if (ticks < left) {
             tick_in_frame_ += ticks;
             tick_ += ticks;
@@ -70,7 +73,23 @@ void SpriteAnimPlayer::advance_ticks(uint64_t ticks) {
         tick_ += left;
         tick_in_frame_ = 0;
         step();
+        ++steps;
+        if (steps == program_.size() && !halted_) {
+            const uint64_t skipped = ticks - ticks % round_ticks();
+            ticks -= skipped;
+            tick_ += skipped;
+        }
     }
+}
+
+uint64_t SpriteAnimPlayer::round_ticks() const {
+    SpriteAnimPlayer p = *this;
+    uint64_t ticks = 0;
+    do {
+        p.step();
+        ticks += delay_;
+    } while (p.pc_ != pc_ && !p.halted_);
+    return ticks;
 }
 
 void SpriteAnimPlayer::set_time(double seconds) {
