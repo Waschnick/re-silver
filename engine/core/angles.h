@@ -22,6 +22,8 @@ inline float yaw_to(const Vec3& from, const Vec3& to, float fallback) {
 }
 
 inline float wrap180(float d) {
+    // A huge number does not get smaller by 360, and a broken savegame can hold one.
+    if (std::fabs(d) > 3600.0f) d = std::fmod(d, 360.0f);
     while (d > 180.0f) d -= 360.0f;
     while (d < -180.0f) d += 360.0f;
     return d;

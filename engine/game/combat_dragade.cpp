@@ -6,6 +6,7 @@
 #include <cmath>
 #include <iterator>
 
+#include "core/angles.h"
 #include "core/log.h"
 #include "game/combat.h"
 #include "game/game_session.h"
@@ -49,12 +50,6 @@ constexpr int kAnimHit = 21, kAnimTakeOff = 57, kAnimSlam = 64, kAnimSwoop = 88,
 
 float flat(const Vec3& a, const Vec3& b) {
     return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
-}
-
-float wrap(float d) {
-    while (d > 180) d -= 360;
-    while (d < -180) d += 360;
-    return d;
 }
 
 // Streuung des Schlags aus dem Takt statt aus dem Würfel des Kampfs (eigene Wahl): ein Wurf mehr im Kampf verschiebt
@@ -144,9 +139,9 @@ struct CombatSystem::DragadeStep {
     bool turn(const Vec3& at, float step, float limit, Snap snap) {
         const float before = a.yaw;
         cs.face(a, at);
-        const float d = wrap(a.yaw - before);
+        const float d = wrap180(a.yaw - before);
         if (std::fabs(d) > limit) {
-            a.yaw = wrap(before + (d > 0 ? step : -step));
+            a.yaw = wrap180(before + (d > 0 ? step : -step));
             return false;
         }
         if (snap == Snap::Keep) a.yaw = before;

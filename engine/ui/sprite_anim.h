@@ -43,7 +43,8 @@ public:
 
 private:
     void restart();
-    void step();  // zum nächsten Bild
+    void step();                   // zum nächsten Bild
+    uint64_t round_ticks() const;  // length of the loop the player is in
 
     std::vector<int32_t> program_;
     size_t frames_in_sheet_ = 0;

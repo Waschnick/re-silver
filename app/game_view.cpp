@@ -47,6 +47,7 @@
 #include "scene/room_scene.h"
 #include "ui/hud.h"
 #include "ui/ui_assets.h"
+#include "video/play_to.h"
 #include "video/smacker_frame.h"
 
 namespace silver {
@@ -193,14 +194,9 @@ private:
                 }
             }
             if (!p.dec) continue;
-            const int64_t want = r.pictures(g.ticks());
-            bool changed = false;
-            while (p.decoded < want) {
-                if (!p.dec->next_frame(r.loop)) break;
-                ++p.decoded;
-                changed = true;
-            }
-            if (!changed && p.decoded > 0) continue;
+            const int64_t before = p.decoded;
+            p.decoded = play_to(*p.dec, before, r.pictures(g.ticks()), r.loop);
+            if (p.decoded == before && before > 0) continue;
             // Farben der SMK über den Farbwürfel auf die Raumpalette (308 von 325 haben ohnehin die Raumpalette).
             uint8_t map[256];
             const Palette pal = smacker_palette(*p.dec);
