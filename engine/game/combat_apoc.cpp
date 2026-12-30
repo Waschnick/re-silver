@@ -29,7 +29,8 @@ enum : int32_t {
 };
 
 constexpr int kGroundTicks = 200;
-constexpr int kSalvoGaps[3][5] = {{5, 10, 8, 15, 0}, {4, 15, 12, 7, 0}, {3, 10, 10, 15, 0}};  // 0x6b8320
+constexpr int kSalvoHits = 4;
+constexpr int kSalvoGaps[3][kSalvoHits + 1] = {{5, 10, 8, 15, 0}, {4, 15, 12, 7, 0}, {3, 10, 10, 15, 0}};  // 0x6b8320
 constexpr int kSalvoDelay = 60;                      // Effekt misc 17: der Schlag fällt 60 Takte später
 constexpr int kSalvoRecord = 53, kHoleRecord = 54;   // damage.sct
 constexpr int kBoltRecord = 1, kHandBoltSpeed = 35;  // Geschossart 48
@@ -163,7 +164,7 @@ void CombatSystem::apoc_tick() {
                 r.since = now;
                 r.index = 0;
                 r.sub = 2;
-            } else if (r.sub == 2) {
+            } else if (r.sub == 2 && r.index < kSalvoHits) {
                 if (now - r.since < kSalvoGaps[r.set][r.index]) break;
                 for (int i = 0; i < 4; ++i) {
                     if (r.blast_at[i]) continue;

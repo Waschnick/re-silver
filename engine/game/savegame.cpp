@@ -499,6 +499,8 @@ void SaveAccess::load(GameSession& s, ByteView state, Purpose purpose) {
     }
     DoorWatch doors;
     if (version >= 19) doors.frames = r.i32(), doors.index = r.i32(), doors.unreachable = r.i32(), doors.open = r.b();
+    if (doors.index < 0 || doors.index > kMaxCounter)
+        throw std::runtime_error("Spielstand: Nummer des Gegners an den Türen unplausibel");
     if (r.remaining() != 0) throw std::runtime_error("Spielstand: Daten hinter dem Zustand");
     if (primary < 0 || (!party.empty() && primary >= int(party.size())))
         throw std::runtime_error("Spielstand: primärer Held außerhalb der Gruppe");

@@ -1663,6 +1663,47 @@ SILVER_TEST_DATA(combat_apocalypse_air) {
     check(a.s.actor(h)->dead, "der nächste Treffer tötet ihn");
 }
 
+// A salvo has four hits. A state that stands behind the last one, but still counts as inside of the salvo, must not
+// read behind the table of the gaps: the salvo is over.
+SILVER_TEST_DATA(combat_apocalypse_salvo_ends) {
+    const GameData data(game_dir);
+    Arena a(data);
+    int32_t type = -1;
+    for (const EnemyType& e : a.cs->database()->enemies)
+        if (e.ai_kind == 19) type = e.id;
+    const int32_t h = a.cs->spawn_enemy(type, 0, ahead(a.david(), 300), 0);
+    check(h != 0, "apocalypse is there");
+    if (!h) return;
+    a.s.vars().set_object_field(a.david().handle, GameVars::kCharacterStats, 28, 1000000);
+    const int32_t hold[] = {h, 4}, release[] = {h}, ask[] = {h, 2};
+    int32_t now = 0;
+    a.cs->script_call(1, hold, 2, now);
+    a.cs->script_call(2, release, 1, now);
+    for (int i = 0; i < 5000 && now != 15; ++i) a.run(1), a.cs->script_call(101, ask, 2, now);
+    a.run(2);
+    // handle, state 15 (salvo), sub 2 (inside), next, count, index, set
+    std::vector<uint8_t> state = save_session(a.s);
+    const int32_t run[] = {h, 15, 2};
+    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(run);
+    const auto found = std::search(state.begin(), state.end(), bytes, bytes + sizeof(run));
+    check(now == 15 && found != state.end(), "in the salvo");
+    if (found == state.end()) return;
+    const int32_t behind[] = {4, 0};
+    std::memcpy(&*found + 5 * 4, behind, sizeof(behind));
+    GameSession l(data);
+    load_session(l, {state.data(), state.size()});
+    for (int i = 0; i < 20; ++i) l.tick();
+    const std::vector<uint8_t> again = save_session(l);
+    bool loads = true;
+    try {
+        load_session(l, {again.data(), again.size()});
+    } catch (const std::exception& e) {
+        std::printf("     %s\n", e.what());
+        loads = false;
+    }
+    check(loads, "the hit stays inside of the table");
+}
+
 // fplguebos (Exe 0x4644d0) mit den Daten aus haven/pathend: drei Wellen aus seinem eigenen Generator, Sprung vor
 // David auf den entferntesten Platz, danach greift er selbst an.
 SILVER_TEST_DATA(combat_plague_boss) {
