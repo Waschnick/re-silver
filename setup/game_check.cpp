@@ -40,7 +40,13 @@ const KnownVersion kKnown[] = {
      "265fca763169871fc895d64c7700978d292d60d4327191774da50e33b68cdf6f"},
     {L"GOG 1.23 Russian", "0fa0b60761dbb0ed7aa1c6e500f6b297c963e3dc0c256cff012d5f662ae3d507",
      "bd8ac92fda9c8b8ee906cb36748a51831915b5aa57ff43135ad08b2b6f8b6168"},
+    // GOG release for the Mac: no silver.exe, global.eng as in the English one. Measured on 2026-12-30
+    // (installer silver_enUS_1_23_gog_22833.pkg).
+    {L"GOG 1.23 English for the Mac", "", "265fca763169871fc895d64c7700978d292d60d4327191774da50e33b68cdf6f"},
 };
+// All sounds of the release for the Mac are .ogg. With this one as WAV it is a copy for Windows that lost its
+// silver.exe.
+const wchar_t kWindowsOnly[] = L"silver\\sound\\hoot.wav";
 
 const wchar_t* const kRequired[] = {L"fixed.pal", L"silver\\levels\\menu.raw",
                                     L"silver\\levels\\global\\global\\global.eng"};
@@ -120,6 +126,7 @@ GameCheck check_game_dir(const std::wstring& dir) {
     c.exe_sha256 = sha256_file(join(dir, L"silver.exe"));
     c.text_sha256 = sha256_file(join(dir, kRequired[2]));
     c.state = GameState::Unknown;
+    if (c.exe_sha256.empty() && is_file(join(dir, kWindowsOnly))) return c;
     for (const KnownVersion& k : kKnown) {
         if (c.exe_sha256 == k.exe_sha256 && c.text_sha256 == k.text_sha256) {
             c.state = GameState::Known;
