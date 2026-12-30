@@ -725,3 +725,49 @@ SILVER_TEST_DATA(savegame_combat_midfight) {
           fmt("Trefferzähler Davids gleich (%.0f ausgeteilt, %.0f eingesteckt)", fa ? fa->hits_dealt : -1,
               fa ? fa->hits_taken : -1));
 }
+
+// Numbers that pick an entry of a list later: a state with a wrong one is refused, before it was a crash some ticks
+// after loading.
+SILVER_TEST_DATA(savegame_numbers_out_of_range) {
+    const GameData data(game_dir);
+    GameSession s(data), b(data);
+    s.start_in("gno/boilarea");
+    for (int i = 0; i < 40; ++i) s.tick();
+    const std::vector<uint8_t> state = save_session(s);
+    const auto refused = [&](size_t at, int32_t value) {
+        std::vector<uint8_t> changed = state;
+        std::memcpy(&changed.at(at), &value, sizeof(value));
+        try {
+            load_session(b, {changed.data(), changed.size()});
+        } catch (const std::exception& e) {
+            std::printf("     %s\n", e.what());
+            return true;
+        }
+        return false;
+    };
+    // The foe of the doors stands near the end, how near depends on the version. The message of the check finds it.
+    size_t foe = 0;
+    for (size_t at = state.size() - 100; at + 4 <= state.size() && !foe; ++at) {
+        std::vector<uint8_t> changed = state;
+        const int32_t mark = 0x7f000000;
+        std::memcpy(&changed.at(at), &mark, sizeof(mark));
+        try {
+            load_session(b, {changed.data(), changed.size()});
+        } catch (const std::exception& e) {
+            if (std::string(e.what()).find("an den Türen") != std::string::npos) foe = at;
+        }
+    }
+    check(foe != 0, "the foe at the doors");
+    if (foe == 0) return;
+    check(!refused(foe, 0) && !refused(foe, 7), "foe looked at last");
+    check(refused(foe, -1) && refused(foe, -100000) && refused(foe, 0x7fffffff), "no foe with such a number");
+    // Rend behind his start values: speed, cap, acceleration, stun, hiding place, mines.
+    const int32_t rend[] = {0x10000, 0x10000, 8, 0, 0, 0};
+    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(rend);
+    const auto found = std::search(state.begin(), state.end(), bytes, bytes + sizeof(rend));
+    check(found != state.end(), "the values of Rend");
+    if (found == state.end()) return;
+    const size_t place = size_t(found - state.begin()) + 4 * 4;
+    check(!refused(place, 7), "the last hiding place");
+    check(refused(place, 8) && refused(place, -1) && refused(place, 0x7fffffff), "no such hiding place");
+}

@@ -70,6 +70,11 @@ private:
         int wave = 0, rest = 0, slot = 0, pause = 0, cursor = 0, target_cursor = 0;
         uint32_t rng = 1;
         std::vector<int32_t> members;
+
+        // 9 (Feind): Zustand 5, alles erzeugt und tot; 10 (Wanderer): Zustand 4. A script without types starts like
+        // that.
+        bool finished() const { return state == (wandering ? 4 : 5); }
+        bool can_run() const;
     };
 
     bool parse(Gen& g, int32_t script, bool wandering);
