@@ -73,6 +73,8 @@ A program that starts the game can rely on this (`app/start_options.h`, tests `c
 
 Exit codes: 0 ok, 1 failed, 2 wrong option or missing value, 3 no game in the folder. `-version` and `-check` write no file. An unknown release that has all files the start reads counts as playable.
 
+Without `-data` the game takes the folder of the program, then the folder stored in the `launcher.ini` beside it, then (Windows) the GOG installation.
+
 ## Folders
 
 | Folder | What is in it |

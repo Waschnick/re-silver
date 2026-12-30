@@ -26,9 +26,9 @@ using Words = std::vector<std::string>;
 
 constexpr int kOk = 0, kBadOption = 2, kNoGame = 3;
 
-re::launcher::RunResult run_game(const Words& args) {
+re::launcher::RunResult run_game(const Words& args, const std::string& folder = silver::exe_directory()) {
     re::launcher::Run start;
-    start.exe = path_join(silver::exe_directory(), "silver");
+    start.exe = path_join(folder, "silver");
     start.args = args;
     start.capture = true;
     start.timeout_ms = 300000;  // a loaded machine
@@ -121,6 +121,23 @@ SILVER_TEST(command_line_check_no_game) {
     check(part.exit_code == kNoGame && one_line(part.output) && part.output.rfind("incomplete: ", 0) == 0,
           "exit code 3 for a copy with holes: " + std::to_string(part.exit_code) + " " + part.output);
     check(beside_program() == before, "-check writes nothing");
+}
+
+// Without -data: the folder the player chose in the launcher once, unless the game lies beside the program.
+SILVER_TEST(command_line_folder_of_the_launcher) {
+    const Folder t("test_command_line_stored");
+    const std::string program = t.path("app"), game = t.path("game"), exe = path_join(program, "silver");
+    silver::make_directory(program);
+    silver::make_directory(game);
+    silver::write_file(exe, silver::read_file(path_join(silver::exe_directory(), "silver")));
+    check(chmod(exe.c_str(), 0755) == 0, "a copy of the program");
+    const std::string ini = "[launcher]\r\ngame=" + game + "\r\n";
+    silver::write_file(path_join(program, "launcher.ini"), {ini.begin(), ini.end()});
+    std::string line = run_game({"-check"}, program).output;
+    check(line == "no game data (missing fixed.pal)\n", "a stored folder without the game does not count: " + line);
+    silver::write_file(path_join(game, "fixed.pal"), {1});
+    line = run_game({"-check"}, program).output;
+    check(line == "no game data (missing silver\\levels\\menu.raw)\n", "the stored folder is taken: " + line);
 }
 
 SILVER_TEST(command_line_exit_codes) {
