@@ -1247,7 +1247,10 @@ void CombatSystem::tick() {
         // 70 % der Summe beider Körperradien zurück (Figuren haben sonst keine Kollision, docs/module-kampf.md).
         if (a->engaged && !is_primary(a->handle) && s_->room_) {
             if (const Actor* t = actor(a->engaged)) {
-                const float min_d = 0.7f * (body_radius(&f) + body_radius(fighter(t->handle)));
+                // Never wider than the reach: hellcat, hound and leopard are three times as long as a man and arm's
+                // length is all they have.
+                const float other = body_radius(fighter(t->handle));
+                const float min_d = std::min(0.7f * (body_radius(&f) + other), 0.8f * (melee_reach(a->handle) + other));
                 const float dx = a->position.x - t->position.x, dz = a->position.z - t->position.z;
                 const float d = std::sqrt(dx * dx + dz * dz);
                 if (d > 0.5f && d < min_d) {

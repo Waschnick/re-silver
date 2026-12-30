@@ -45,7 +45,7 @@ Figures | Shadows and figure colours | scene_shadow_sprite,scene_figure_colors
 Figures | Chests that stay closed until opened | items_chest_stays_closed_until_opened,items_stand_without_loop
 Figures | Items lying in the room | items_char_prefix_i_is_ground_item,items_ground_pickup
 
-Combat | Melee attacks and reach | combat_reach,combat_hit_frame,combat_swing_side
+Combat | Melee attacks and reach | combat_reach,combat_long_bodies_strike,combat_hit_frame,combat_swing_side
 Combat | Shield and dodge | combat_defense
 Combat | Death of fighters | combat_death
 Combat | Enemy behaviour | combat_enemy_ai,combat_data

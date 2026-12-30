@@ -1923,3 +1923,42 @@ SILVER_TEST_DATA(combat_fire_boss) {
         }
     check(until(6, 1500) > 0, "danach kommt er wieder");
 }
+
+// A fighting figure keeps its distance from its target. For a long body that distance was wider than its reach: it was
+// pushed back each time it came near and never struck.
+SILVER_TEST_DATA(combat_long_bodies_strike) {
+    GameData data(game_dir);
+    const GameDatabase db = load_game_database(data);
+    for (const char* name : {"hellcat", "hound", "leopard", "werewolf"}) {
+        const auto type = std::find_if(db.enemies.begin(), db.enemies.end(), [&](const EnemyType& e) {
+            return e.character >= 0 && db.characters[size_t(e.character)].name == name;
+        });
+        check(type != db.enemies.end(), name);
+        if (type == db.enemies.end()) continue;
+        Arena a(data);
+        const int32_t foe = a.cs->spawn_enemy(type->id, 0, ahead(a.david(), 500), 0);
+        int ticks = 0;
+        const auto struck = [&] {
+            return a.count(CombatEvent::Hit, foe) + a.count(CombatEvent::Blocked, foe) +
+                       a.count(CombatEvent::Parried, foe) >
+                   0;
+        };
+        while (ticks < 800 && !struck()) {
+            a.s.actor_mut(a.david().handle)->hp = a.david().hp_max;
+            a.s.tick();
+            ++ticks;
+        }
+        check(struck(), std::string(name) + fmt(": first blow after %.0f ticks", ticks));
+    }
+    // The guards' leopards in winter/pass2 against the wamper that comes at them: they stood in front of it for good.
+    GameSession s(data);
+    s.start_in("winter/pass2", -1, 1);
+    int blows = 0;
+    for (int i = 0; i < 600; ++i) s.tick();
+    for (const CombatEvent& e : s.combat()->events()) {
+        const Actor* from = s.actor(e.attacker);
+        const Actor* to = s.actor(e.target);
+        blows += e.kind == CombatEvent::Hit && from && to && from->id == "fleopard" && to->id == "fwamper";
+    }
+    check(blows > 0, fmt("pass2: the leopards strike the wamper %.0f times", blows));
+}
