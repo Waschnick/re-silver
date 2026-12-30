@@ -16,7 +16,7 @@ namespace {
 
 // 2: zweites Leben, 3: angehaltene Gegner (201), 4: Feuerdämon bleibt am Platz, 5: Liste aus, 6: Feuerdämon kämpft, 133
 // läuft
-constexpr uint32_t kCombatStateVersion = 23;  // 7: Fighter::behaviour, 8: Geschosse, Schussziel, 9: Sprünge
+constexpr uint32_t kCombatStateVersion = 24;  // 7: Fighter::behaviour, 8: Geschosse, Schussziel, 9: Sprünge
 
 }  // namespace
 
@@ -169,6 +169,8 @@ void CombatSystem::write_state(std::vector<uint8_t>& out) const {
         const Circling& c = kv.second.circling;
         o.u8(c.state), o.i64(c.since), o.i64(c.check_at), o.i32(c.push_wait), o.i32(c.limit), o.i64(c.limit_until);
     }
+    // Version 24: who has noticed an opponent.
+    for (const auto& kv : fighters_) o.b(kv.second.noticed);
 }
 
 void CombatSystem::read_state(ByteView view, bool apply) {
@@ -390,6 +392,8 @@ void CombatSystem::read_state(ByteView view, bool apply) {
             c.limit_until = in.i64();
         }
     }
+    if (version >= 24)
+        for (auto& kv : fighters) kv.second.noticed = in.b();
     if (in.remaining() != 0) throw std::runtime_error("Kampf im Spielstand: Daten hinter dem Zustand");
     if (!apply) return;
     rng_ = rng;

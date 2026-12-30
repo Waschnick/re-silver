@@ -430,6 +430,14 @@ int32_t GameApiImpl::fn_207(int32_t predicate, int32_t action, int32_t value, in
     return 0;
 }
 
+// 208 (Mac program 0xb720c): how many shots and spells are on their way, the list that 209 goes through too. Guards
+// take it for an alarm: rain/centre02, rain/raythird, winter/palace22.
+int32_t GameApiImpl::fn_208() {
+    handled(208);
+    const size_t shots = s_.combat() ? s_.combat()->shots().size() : 0;
+    return int32_t(s_.magic_->projectiles().size() + shots);
+}
+
 // 209 (Exe 0x478630): 1, wenn ein Geschoss jenseits der Schwelle ist (wie 138, für die Liste der Geschosse);
 // palace/s_throne lässt Silver so ausweichen.
 int32_t GameApiImpl::fn_209(int32_t line_ptr) {

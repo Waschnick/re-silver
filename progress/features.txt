@@ -49,6 +49,7 @@ Combat | Melee attacks and reach | combat_reach,combat_hit_frame,combat_swing_si
 Combat | Shield and dodge | combat_defense
 Combat | Death of fighters | combat_death
 Combat | Enemy behaviour | combat_enemy_ai,combat_data
+Combat | Guards notice the party and raise the alarm | sight_near_far_angle_wall,sight_guard_calls_others,sight_fight_finished
 Combat | Companions fight along | combat_companion
 Combat | Classic controls | combat_input_classic
 Combat | Modern controls | combat_input_modern

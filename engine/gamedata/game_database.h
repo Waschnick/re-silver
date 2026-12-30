@@ -161,6 +161,11 @@ struct CharStats {
     // und Radius (meist 60).
     int body_height = 0;  // +48
     int body_radius = 0;  // +52
+    // What a figure notices (game/combat_sight.cpp); the values here are those the original starts with (Mac program
+    // 0xa2bdf) when the script of the figure says nothing.
+    int sight_far = 2000;  // +60: this far within the view
+    int sight_near = 500;  // +64: this far all around
+    int sight_angle = 50;  // +144: degrees to each side
 };
 
 struct ObjectField {
@@ -356,6 +361,7 @@ struct EnemyType {
     // Key 7 of behaviour module 7: how many may attack one target at a time (0x45e400). With bit 31 a random number
     // from 1 to the high half, drawn again from time to time.
     int32_t round_limit = 1;
+    int view_angle = 0;  // key 3 of behaviour module 0: degrees to each side, 0: that of the figure (Mac 0x5d93d)
     int character = -1;  // Index in GameDatabase::characters, -1 wenn keine Figur
     int created = 0;     // Aufrufe von create_enemy(150, 151) mit dieser Nummer in allen Raumskripten
 };
