@@ -21,7 +21,7 @@ namespace silver::game {
 class AudioSink {
 public:
     virtual ~AudioSink() = default;
-    // play_loaded_sound (162): Tonnummer `number` (ab 1) aus Satz `set`, `loop` bei Modus -1. `has_pos`/`pos`:
+    // play_loaded_sound (162) und 236: Tonnummer `number` (ab 1) aus Satz `set`, `loop` bei Modus -1. `has_pos`/`pos`:
     // Ort im Raum, falls das Skript einen nennt (Bedeutung des vierten Arguments vermutet).
     virtual void play_sound(int32_t /*handle*/, int32_t /*set*/, int32_t /*number*/, bool /*loop*/, bool /*has_pos*/,
                             const Vec3& /*pos*/) {}
@@ -30,6 +30,13 @@ public:
     virtual void play_file(int32_t /*handle*/, const std::string& /*name*/, bool /*has_pos*/, const Vec3& /*pos*/) {}
     virtual void stop_sound(int32_t /*handle*/) {}
     virtual void set_volume(int32_t /*handle*/, int32_t /*volume*/) {}
+    // 127 and 159: from or to silence in so many hundredths of a second. A faded out sound has ended.
+    virtual void fade_in(int32_t /*handle*/, int32_t /*hundredths*/) {}
+    virtual void fade_out(int32_t /*handle*/, int32_t /*hundredths*/) {}
+    // 251: samples per second, sets the pitch.
+    virtual void set_frequency(int32_t /*handle*/, int32_t /*hz*/) {}
+    // 281 and 282: 0 left, 64 middle, 128 right; beyond that all the way to the side.
+    virtual void set_pan(int32_t /*handle*/, int32_t /*pan*/) {}
     // play_bgm (200) mit Namen wie "VERDANTE", leerer Name = Musik aus (stop_bgm, 88).
     virtual void play_music(const std::string& /*name*/) {}
     // Raum verlassen: alle Raumgeräusche (nicht die Musik) beenden.

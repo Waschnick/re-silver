@@ -73,6 +73,28 @@ void GameAudio::set_volume(int32_t handle, int32_t volume) {
     if (it != handles_.end()) out_.set_volume(it->second, std::max(0, volume) / 100.0f);
 }
 
+SoundHandle GameAudio::voice(int32_t handle) const {
+    const auto it = handles_.find(handle);
+    return it == handles_.end() ? 0 : it->second;
+}
+
+void GameAudio::fade_in(int32_t handle, int32_t hundredths) {
+    out_.fade_in(voice(handle), float(hundredths) / 100.0f);
+}
+
+void GameAudio::fade_out(int32_t handle, int32_t hundredths) {
+    loops_.erase(handle);
+    out_.fade_out(voice(handle), float(hundredths) / 100.0f);
+}
+
+void GameAudio::set_frequency(int32_t handle, int32_t hz) {
+    out_.set_frequency(voice(handle), hz);
+}
+
+void GameAudio::set_pan(int32_t handle, int32_t pan) {
+    out_.set_pan(voice(handle), (float(pan) - 64.0f) / 64.0f);
+}
+
 void GameAudio::play_music(const std::string& name) {
     music_ = name;
     if (muted_) return;

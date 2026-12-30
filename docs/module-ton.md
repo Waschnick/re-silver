@@ -80,6 +80,23 @@ Vermutet: Tonnummer n ist Eintrag n - 1 (passt zu allen Aufrufen und zum Katalog
 
 Offen: Wort 4 und Wort 5; Bild -2 und die Steuergruppen mit Bild -5 (Werte 50/10, 20/5, 300/100, 260/100, 80/100: vermutet Ein- oder Ausblenden); welche Figur welche Ersetzungsliste nimmt; was Modus und Ort von 162 genau bewirken.
 
+### Sounds of the scripts while they run
+
+Read in the program of the GOG Mac version 1.23 (addresses below), whose table of the 313 script functions starts at `0x2fc2f8`. Tests: `script_sounds_*`.
+
+| Function | What it does | Mac 1.23 |
+|---|---|---|
+| 236 | The same as 162. Only the position is handed over differently: 236 takes three whole numbers, 162 a position that can move | `0x6e02d` calls 162 (`0x94739`) |
+| 89 | Fades out in 0.6 s, stops at once while `gPlayOutro` is 1 | `0x956ff` |
+| 127, 159 | Fade in from silence, fade out to silence and end. Duration in hundredths of a second, on top of the volume (284). A fade out always starts at the full volume | `0x955c5`, `0x954e1`, carried out in `0x95320` |
+| 251 | Samples per second, whatever the file says | `0x956a6`, `0xa217` |
+| 281, 282 | Panorama, both the same: 0 left, 64 middle, 128 right | `0x9509a`, `0x95186`, `0xa25e` |
+
+- The unit of the fades: the program counts 2 for each picture of 33 ms, and the duration n stands for 60 * n / 100 of them.
+- The Mac program stores the panorama of 281 and 282, but no place was found where its mixer reads it, so there it is probably not audible. That 0 is left follows from sounds with a position, which get the same number from their place on the screen (`0x94fe0`).
+- `chains/hall` and `monarea/gallery1` give 282 numbers from -10000 to 10000. Here they are all the way to one side (own choice).
+- After loading a game a loop starts again with its own volume, frequency and panorama, not with what 284, 251 and 282 had set.
+
 ## Musik (belegt, `audio_sound_table`)
 
 Funktion 200 (`play_bgm`) nennt einen Namen, die Datei ist `sound/<name>.wav` (`music_file`). In allen Skripten 184 Aufrufe mit 27 Namen. 26 finden ihre Datei; `havenpt1` (in `h_torain`) nicht, gemeint ist vermutet `havnbpt1` (Schreibfehler im Original; was das Original dann spielt, ist offen).

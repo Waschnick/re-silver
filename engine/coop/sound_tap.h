@@ -17,6 +17,10 @@ public:
     void play_file(int32_t handle, const std::string& name, bool has_pos, const Vec3& pos) override;
     void stop_sound(int32_t handle) override;
     void set_volume(int32_t handle, int32_t volume) override;
+    void fade_in(int32_t handle, int32_t hundredths) override;
+    void fade_out(int32_t handle, int32_t hundredths) override;
+    void set_frequency(int32_t handle, int32_t hz) override;
+    void set_pan(int32_t handle, int32_t pan) override;
     void play_music(const std::string& name) override;
     void stop_room_sounds() override;
     void play_speech(int32_t handle, const std::string& path) override;
