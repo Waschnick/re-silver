@@ -48,7 +48,10 @@ FetchContent_Declare(ogg GIT_REPOSITORY https://github.com/xiph/ogg.git
   GIT_TAG be05b13e98b048f0b5a0f5fa8ce514d56db5f822 SOURCE_SUBDIR no-cmake)
 FetchContent_Declare(theora GIT_REPOSITORY https://github.com/xiph/theora.git
   GIT_TAG 8e4808736e9c181b971306cc3f05df9e61354004 SOURCE_SUBDIR no-cmake)
-FetchContent_MakeAvailable(ogg theora)
+# Decoder part of libvorbis 1.3.7 (BSD-3-Clause, NOTICE) for the .ogg sounds (engine/audio/vorbis.h).
+FetchContent_Declare(vorbis GIT_REPOSITORY https://github.com/xiph/vorbis.git
+  GIT_TAG 0657aee69dec8508a0011f47f3b69d7538e9d262 SOURCE_SUBDIR no-cmake)
+FetchContent_MakeAvailable(ogg theora vorbis)
 set(THEORA_DECODER_SOURCES bitpack decinfo decode dequant fragment huffdec idct info internal quant state)
 list(TRANSFORM THEORA_DECODER_SOURCES PREPEND ${theora_SOURCE_DIR}/lib/)
 list(TRANSFORM THEORA_DECODER_SOURCES APPEND .c)
@@ -68,9 +71,18 @@ add_library(silver_theora STATIC ${ogg_SOURCE_DIR}/src/framing.c ${THEORA_DECODE
 target_include_directories(silver_theora SYSTEM PUBLIC ${ogg_SOURCE_DIR}/include ${theora_SOURCE_DIR}/include
                            ${CMAKE_BINARY_DIR}/ogg_config)
 
+set(VORBIS_SOURCES analysis bitrate block codebook envelope floor0 floor1 info lookup lpc lsp mapping0 mdct psy registry
+    res0 sharedbook smallft synthesis vorbisfile window)  # all but the encoder setup, the parts name each other
+list(TRANSFORM VORBIS_SOURCES PREPEND ${vorbis_SOURCE_DIR}/lib/)
+list(TRANSFORM VORBIS_SOURCES APPEND .c)
+add_library(silver_vorbis STATIC ${ogg_SOURCE_DIR}/src/bitwise.c ${VORBIS_SOURCES})
+target_include_directories(silver_vorbis SYSTEM PUBLIC ${vorbis_SOURCE_DIR}/include)
+target_link_libraries(silver_vorbis PUBLIC silver_theora)  # libogg
+
 # libogg adds 0 to a null pointer before the first byte arrives: harmless, and not our code (job "sanitizers").
 if(NOT MSVC)
   target_compile_options(silver_theora PRIVATE -fno-sanitize=pointer-overflow)
+  target_compile_options(silver_vorbis PRIVATE -fno-sanitize=shift)  # packs floats into an int, sharedbook.c
 endif()
 
 # Warnungen nur für den eigenen Code (add_compile_options gilt für alles, was danach angelegt wird).

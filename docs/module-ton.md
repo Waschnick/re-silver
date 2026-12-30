@@ -47,6 +47,17 @@ Belegt:
 - Stückweises Lesen in wechselnden Längen und ein Sprung ergeben dieselben Proben wie das Dekodieren am Stück (147 Dateien: jede 25. und alle über 60 s).
 - Ein Block von Hand nachgerechnet (Werte 0, 11, -19, -15, -18) und fünf echte Dateien (mono und stereo, 11025, 22050 und 44100 Hz, darunter `sound/gno.wav` mit 3,9 Mio. Abtastpunkten) gleich CPython `audioop`: FNV-1a über alle Proben stimmt.
 
+## Ogg Vorbis: the GOG release for the Mac
+
+Checked on 2026-12-30 on GOG 1.23 for the Mac, English. This release has no `.wav` at all. Every sound is there as `.ogg` under the same name: 3,231 files, 1,032 below `sound/`, 2,199 in the room folders, as many as the WAV of the Windows releases. The scripts name a sound without its format, so `GameData::path("….wav")` gives the `.ogg` where there is no `.wav`, and `WaveInfo::parse` tells the two apart by the first bytes. A copy with both keeps using the WAV. A mod replaces a sound with a `.wav`, as before.
+
+Decoder: `engine/audio/vorbis.h` on libvorbis 1.3.7 (BSD-3-Clause, `NOTICE`), behind `WaveDecoder`, so mixer, streaming and the length of speech are the same for both.
+
+- All 3,231 decode to the length they state: 1 mono 11,025 Hz, 1,045 mono 22,050 Hz, 2,135 mono 44,100 Hz, 3 stereo 22,050 Hz, 47 stereo 44,100 Hz, together 15,400 s. Reading in pieces and jumping gives the same samples as reading at once (147 files, test `audio_wav_all`).
+- The files say `Lavf`/`Lavc`: GOG made them with ffmpeg. `sound/march.ogg` has 44,748 samples, exactly 44 full IMA blocks of 1,017. The WAV of the Windows release has 44,010, its `fact` value. So the last 33 ms there are the rest of the last block, and a loop of this file is that much longer.
+- An effect is streamed from 64 KB on, a quarter of the limit for a WAV. Below `sound/` that is 52 files, with the WAV it is 54.
+- Not checked: how it sounds. Tests with our own `tests/data/tone.ogg` and without game data: `ogg_stands_in_for_wav`, `ogg_decoded`, `ogg_played`, `broken_vorbis`.
+
 ## Mischer und Ausgabe
 
 | Datei | Inhalt |

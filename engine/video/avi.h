@@ -76,12 +76,13 @@ size_t decode_ima_adpcm_block(ByteView block, int channels, std::vector<int16_t>
 size_t decode_ms_adpcm_block(ByteView block, int channels, std::vector<int16_t>& out);
 
 // Spielt den Ton eines AVI-Stroms ab: liefert Datenblock für Datenblock PCM über den Rückruf.
-class AviAudioDecoder {
+class AviAudioDecoder : public FilmSound {
 public:
     AviAudioDecoder(ByteView file, const AviStream& stream, int track);
     // Dekodiert den nächsten Datenblock; false am Ende.
-    bool next(const PcmCallback& cb);
-    void rewind() { chunk_ = 0, frames_done_ = 0; }
+    bool next(const PcmCallback& cb) override;
+    void rewind() override { chunk_ = 0, frames_done_ = 0; }
+    double seconds_done() const override { return double(frames_done_) / stream_.sample_rate; }
     uint64_t frames_done() const { return frames_done_; }
 
 private:

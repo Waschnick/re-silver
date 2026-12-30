@@ -29,15 +29,19 @@
 #include "check.h"
 #include "core/file.h"
 #include "core/rnc.h"
+#include "edition.h"
 #include "game/game_session.h"
 #include "game/savegame.h"
+#include "mac_program.h"
 #include "script/game_vars.h"
 #include "script/null_api.h"
 #include "script/vm.h"
+#include "smg_film.h"
 #include "ui/world_map.h"
 #include "video/avi.h"
 #include "video/converted_video.h"
 #include "video/jpeg.h"
+#include "video/ogv_sound.h"
 #include "video/room_anim.h"
 #include "video/smacker.h"
 #include "video/theora_film.h"
@@ -236,6 +240,15 @@ void read_theora(ByteView b) {
     TheoraFilm film(b);
     for (size_t i = 0; i < (std::min)(film.frame_count(), size_t(6)); ++i) film.frame(i);
     film.frame(0);
+}
+
+void read_vorbis(ByteView b) {
+    WaveDecoder sound(WaveInfo::parse(b));
+    std::vector<int16_t> out(size_t(4096) * sound.channels());
+    for (int k = 0; k < 8 && sound.read(out.data(), 4096) > 0; ++k) {
+    }
+    sound.seek(sound.frames() / 2);
+    sound.read(out.data(), 4096);
 }
 
 void read_jpeg(ByteView b) {
@@ -558,6 +571,15 @@ SILVER_TEST(broken_theora_film) {
     read_changed("three_colors.ogv", film, {200, kWholeFile, repair_ogg}, read_theora);
 }
 
+SILVER_TEST(broken_smg) {
+    read_changed("smg", silver::test::small_smg(), {400, kWholeFile, {}}, read_smacker);
+}
+
+SILVER_TEST(broken_vorbis) {
+    const Bytes tone = read_file(path_join(SILVER_SOURCE_DIR, "tests/data/tone.ogg"));
+    read_changed("tone.ogg", tone, {400, kWholeFile, repair_ogg}, read_vorbis);
+}
+
 // Three pictures of this size are allocated before the first one is read.
 SILVER_TEST(broken_theora_size) {
     Bytes film = read_file(path_join(SILVER_SOURCE_DIR, "tests/data/three_colors.ogv"));
@@ -626,6 +648,17 @@ SILVER_TEST_DATA(broken_scripts) {
                  [](ByteView b) { parse_sound_table(parse_script(b)); });
 }
 
+// The program that the credits are read from, that of the GOG release for the Mac.
+SILVER_TEST(broken_mac_program) {
+    const Bytes program = silver::test::small_mac_program();
+    const Reader read = [](ByteView b) { parse_exe_credits(b); };
+    read_changed("program for the Mac", program, {400, kWholeFile, {}}, read);
+    Bytes endless = program;
+    endless[16] = endless[17] = endless[18] = endless[19] = 0xff;  // four billion commands
+    std::memset(&endless[28 + 4], 0, 4);                           // the first has no size
+    check(throws([&] { read(view(endless)); }), "a command without a size is refused");
+}
+
 SILVER_TEST_DATA(broken_dialogs_sounds_and_credits) {
     const GameData data(game_dir);
     const auto first = [&](const char* extension) {
@@ -647,6 +680,13 @@ SILVER_TEST_DATA(broken_films) {
     const GameData data(game_dir);
     for (const char* file : {"levels/gno/boilarea/doordump.smk", "levels/gno/boilarea/oneframe.smk"})
         read_changed(file, game_file(data, file), {200, kWholeFile, {}}, read_smacker);
+    if (silver::test::edition_of(game_dir).mac) {
+        read_changed("info.ogv", game_file(data, "intro/info.ogv"), {20, 0x4000, {}}, [](ByteView b) {
+            TheoraFilm(b).frame(0);
+            OgvSound(b).next(PcmCallback());
+        });
+        return;
+    }
     read_changed("info.avi", game_file(data, "intro/info.avi"), {20, 0x1000, {}}, read_avi);
     const std::string converted = converted_video_path(data, "intro/info.avi", "");
     if (file_exists(converted))

@@ -60,7 +60,32 @@ SILVER_TEST(setup_check_missing_and_any_case) {
     for (size_t i = folders.size(); i > 0; --i) silver::remove_directory(path_join(dir, folders[i - 1]));
 }
 
-// Every known version counts (German, English, Russian), so that the suite runs against all data.
+// The release for the Mac has no silver.exe and no WAV. Only with the texts of the English release at hand.
+SILVER_TEST_DATA(setup_mac_release) {
+    const std::string text = "silver/levels/global/global/global.eng";
+    const std::vector<uint8_t> english = silver::read_file(path_join(game_dir, text));
+    const std::string dir = path_join(silver::exe_directory(), "test_mac_release");
+    const std::vector<std::string> folders = {
+        "", "silver", "silver/sound", "silver/levels", "silver/levels/global", "silver/levels/global/global"};
+    const std::vector<std::string> files = {"fixed.pal", "silver/levels/menu.raw", text};
+    const std::string wav = path_join(dir, "silver/sound/hoot.wav");
+    for (const std::string& folder : folders) silver::make_directory(path_join(dir, folder));
+    for (const std::string& file : files) silver::write_file(path_join(dir, file), english);
+
+    GameCheck c = check_game_dir(widen(dir));
+    const bool is_english = c.text_sha256 == "265fca763169871fc895d64c7700978d292d60d4327191774da50e33b68cdf6f";
+    check((c.state == GameState::Known) == is_english, "no silver.exe, no WAV: known with the English texts only");
+    check(c.version == (is_english ? L"GOG 1.23 English for the Mac" : L""), "its name");
+    write(wav, "x");
+    c = check_game_dir(widen(dir));
+    check(c.state == GameState::Unknown && c.version.empty(), "a copy for Windows without its silver.exe is not it");
+
+    silver::remove_file(wav);
+    for (const std::string& file : files) silver::remove_file(path_join(dir, file));
+    for (size_t i = folders.size(); i > 0; --i) silver::remove_directory(path_join(dir, folders[i - 1]));
+}
+
+// Every known version counts (German, English, Russian, English for the Mac), so that the suite runs against all data.
 SILVER_TEST_DATA(setup_game_check) {
     const GameCheck c = check_game_dir(widen(game_dir));
     std::printf("   version: %ls\n", c.version.c_str());

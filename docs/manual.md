@@ -8,6 +8,7 @@ Your own installed copy of Silver (1999). re-silver reads its files and never ch
 |---|---|
 | GOG 1.23 German (build 22789) | the one that is tested most |
 | GOG 1.23 English and Russian (build 22789) | the automated run finishes them (one seed each, 2026-12-20), nobody has played them by hand |
+| GOG 1.23 English for the Mac (build 22833) | on macOS and Linux the test suite passes and the automated run finishes it (2026-12-30), nobody has played it by hand. The game folder is `Silver.app/Contents/Resources` |
 | Disc releases, other languages | not tested, the setup reports them as unknown |
 
 Texts that re-silver adds itself are German for the German release and English for all others.
@@ -92,7 +93,7 @@ This is new and was only tried with two programs on one computer. Open a game on
 
 ## Movies
 
-Nothing to do with a GOG copy: it ships every AVI movie a second time as Theora (`silver\intro\*.ogv`), and re-silver plays the picture from there with [libtheora](https://theora.org/), the sound from the AVI. The other cutscenes (`.smk`) play directly.
+Nothing to do with a GOG copy: it ships every AVI movie a second time as Theora (`silver\intro\*.ogv`), and re-silver plays the picture from there with [libtheora](https://theora.org/), the sound from the AVI. The GOG release for the Mac has no AVI, there the sound comes from the `.ogv` too. The other cutscenes (`.smk`) play directly.
 
 The AVI files use Intel Indeo Video 3.2, which re-silver does not decode. A copy without the `.ogv` files (a disc release, not tested) shows a progress bar with sound for these four movies unless you convert them once with your own [ffmpeg](https://ffmpeg.org). Run this in the `silver\intro` folder of the game (Command Prompt), your original files stay untouched:
 

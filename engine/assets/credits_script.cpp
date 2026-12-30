@@ -34,6 +34,29 @@ std::vector<Section> pe_sections(ByteView exe) {
     return out;
 }
 
+// The program of the GOG release for the Mac is a Mach-O file for 32 bit Intel (Apple, mach-o/loader.h): a head of 28
+// bytes, then commands of kind and size; LC_SEGMENT lists its sections.
+std::vector<Section> macho_sections(ByteView exe) {
+    constexpr uint32_t kSegment = 1;  // LC_SEGMENT
+    constexpr size_t kHead = 28, kCommandHead = 8, kSegmentHead = 56, kSectionSize = 68;
+    std::vector<Section> out;
+    size_t at = kHead;
+    for (uint32_t left = exe.read<uint32_t>(16); left > 0; --left) {
+        const uint32_t kind = exe.read<uint32_t>(at), size = exe.read<uint32_t>(at + 4);
+        if (size < kCommandHead) throw std::runtime_error("Mach-O: command without a size");
+        const ByteView command = exe.sub(at, size);
+        const uint32_t count = kind == kSegment ? command.read<uint32_t>(48) : 0;
+        for (size_t i = 0; i < count; ++i) {
+            const size_t s = kSegmentHead + kSectionSize * i;
+            const uint32_t offset = command.read<uint32_t>(s + 40);
+            if (offset != 0)  // 0: only in memory (__bss)
+                out.push_back({command.read<uint32_t>(s + 32), exe.sub(offset, command.read<uint32_t>(s + 36))});
+        }
+        at += size;
+    }
+    return out;
+}
+
 std::string string_at(const std::vector<Section>& sections, uint32_t address) {
     for (const Section& s : sections) {
         if (address < s.address || address - s.address >= s.data.size) continue;
@@ -91,7 +114,8 @@ CreditsScript read_tables(const std::vector<Section>& sections, ByteView at) {
 }  // namespace
 
 CreditsScript parse_exe_credits(ByteView exe) {
-    const std::vector<Section> sections = pe_sections(exe);
+    const bool mac = exe.read<uint32_t>(0) == 0xfeedfaceu;
+    const std::vector<Section> sections = mac ? macho_sections(exe) : pe_sections(exe);
     for (const Section& s : sections) {
         for (size_t at = 0; at + sizeof(kWordsPerOp) <= s.data.size; at += 4) {
             if (std::memcmp(s.data.data + at, kWordsPerOp, sizeof(kWordsPerOp)) != 0) continue;

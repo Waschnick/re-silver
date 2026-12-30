@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <set>
 
 #include "core/file.h"
 
@@ -25,6 +26,24 @@ void walk(const std::string& dir, const std::string& ext, std::vector<std::strin
     }
 }
 
+// The GOG release for the Mac has every sound only as .ogg and every Smacker film only as .smg, the ones for Windows
+// have both. The readers tell them apart by the content, so the name of the original is enough everywhere else.
+const char* other_format(const std::string& extension) {
+    return extension == "wav" ? "ogg" : extension == "smk" ? "smg" : nullptr;
+}
+
+std::string without_extension(const std::string& path) {
+    return path.substr(0, path.find_last_of('.') + 1);
+}
+
+std::string or_other_format(std::string path) {
+    const size_t dot = path.find_last_of('.');
+    const char* other = dot == std::string::npos ? nullptr : other_format(lower(path.substr(dot + 1)));
+    if (!other || file_exists(path)) return path;
+    const std::string there = without_extension(path) + other;
+    return file_exists(there) ? there : path;
+}
+
 }  // namespace
 
 std::string overlay_key(const std::string& rel_to_root) {
@@ -41,7 +60,7 @@ std::string GameData::path(const std::string& rel) const {
         const auto it = overlay_.find(overlay_key("silver/" + rel));
         if (it != overlay_.end()) return it->second;
     }
-    return path_join(path_join(root_, "silver"), rel);
+    return or_other_format(path_join(path_join(root_, "silver"), rel));
 }
 
 std::string GameData::root_path(const std::string& rel) const {
@@ -94,6 +113,14 @@ std::string GameData::fixed_palette() const {
 std::vector<std::string> GameData::find(const std::string& extension) const {
     std::vector<std::string> out;
     walk(path_join(root_, "silver"), lower(extension), out);
+    if (const char* other = other_format(lower(extension))) {
+        std::set<std::string> have;
+        for (const std::string& p : out) have.insert(lower(without_extension(p)));
+        std::vector<std::string> more;
+        walk(path_join(root_, "silver"), other, more);
+        for (std::string& p : more)
+            if (!have.count(lower(without_extension(p)))) out.push_back(std::move(p));
+    }
     std::sort(out.begin(), out.end());
     return out;
 }

@@ -13,6 +13,7 @@
 #include "check.h"
 #include "core/file.h"
 #include "drawn_bounds.h"
+#include "edition.h"
 #include "gfx/surface.h"
 #include "ui/dialog_box.h"
 #include "ui/font.h"
@@ -29,6 +30,8 @@ using namespace silver;
 using namespace silver::ui;
 using silver::test::check;
 using silver::test::drawn_bounds;
+using silver::test::Edition;
+using silver::test::edition_of;
 
 namespace {
 
@@ -84,8 +87,14 @@ SILVER_TEST_DATA(ui_eng_charset) {
     std::printf("     %zu Antworten, \\f %zu, \\r %zu\n", replies, ff, cr);
     for (const auto& h : high) std::printf("     0x%02x: %zu\n", h.first, h.second);
     check(all_eng(data).size() == 119, "119 ENG");
-    check(replies == 2483, "2.483 Antworten (" + std::to_string(replies) + ")");
-    check(ff == 710 && cr == 35 && other == 0, "Steuerzeichen nur \\f (710) und \\r (35)");
+    const bool mac = edition_of(game_dir).mac;  // English: other texts, plain ASCII
+    check(replies == (mac ? 2498u : 2483u), "2.483 Antworten, Mac 2.498 (" + std::to_string(replies) + ")");
+    check(ff == (mac ? 593u : 710u) && cr == (mac ? 29u : 35u) && other == 0,
+          "Steuerzeichen nur \\f (710, Mac 593) und \\r (35, Mac 29)");
+    if (mac) {
+        check(high.empty(), "release for the Mac: no character from 128 on");
+        return;
+    }
     const std::set<int> german = {0xc4, 0xd6, 0xdc, 0xdf, 0xe4, 0xf6, 0xfc};  // Ä Ö Ü ß ä ö ü in Windows-1252
     bool only_german = true;
     for (const auto& h : high) only_german = only_german && german.count(h.first);
@@ -103,7 +112,7 @@ SILVER_TEST_DATA(ui_font_coverage) {
         size_t missing;
         size_t distinct;
     };
-    const Expect expect[] = {
+    const std::vector<Expect> german = {
         {"font", 0, 0},            // alles vorhanden
         {"systfont", 2, 2},        // * und + (nur global.eng: "Ziffernblock *", "Ziffernblock +")
         {"smalfont", 123247, 29},  // a-z, ä, ö, ü (Großbuchstaben und Ä Ö Ü ß vorhanden)
@@ -111,6 +120,15 @@ SILVER_TEST_DATA(ui_font_coverage) {
         {"sysfont2", 3071, 14},    // ' * + / < = > und alle Umlaute samt ß
         {"medfont", 143328, 72},   // nur Ziffern und +
     };
+    const std::vector<Expect> mac = {
+        {"font", 0, 0},           // English texts: no umlauts, other counts
+        {"systfont", 2, 2},       // * and + as above
+        {"smalfont", 97191, 26},  // a-z
+        {"mapfont", 6766, 23},    // the same 23
+        {"sysfont2", 1673, 7},    // ' * + / < = >
+        {"medfont", 112217, 65},
+    };
+    const std::vector<Expect> expect = edition_of(game_dir).mac ? mac : german;
     for (const Expect& ex : expect) {
         const Font& f = assets.font(ex.font);
         std::map<int, size_t> missing;
@@ -314,7 +332,9 @@ SILVER_TEST_DATA(ui_text_colors) {
         }
     for (const auto& c : colors) std::printf("     %s %zu\n", c.first.c_str(), c.second);
     check(colors.size() == 8 && unknown == 0, "genau 8 Farbnamen, alle bekannt");
-    check(colors["RED"] == 907 && colors["BLUE2"] == 790 && colors["BLUE1"] == 4, "RED 907, BLUE2 790, BLUE1 4");
+    const bool mac = edition_of(game_dir).mac;
+    check(colors["RED"] == (mac ? 919u : 907u) && colors["BLUE2"] == (mac ? 793u : 790u) && colors["BLUE1"] == 4,
+          "RED 907, BLUE2 790, BLUE1 4, Mac RED 919, BLUE2 793");
     Palette base;
     for (int i = 0; i < 768; ++i) base.rgb[i] = uint8_t(i);
     Palette red = text_palette(base, TextColor::Red);
@@ -323,6 +343,7 @@ SILVER_TEST_DATA(ui_text_colors) {
 }
 
 SILVER_TEST_DATA(ui_dialog_structure) {
+    const Edition edition = edition_of(game_dir);
     GameData data(game_dir);
     size_t events = 0, built = 0, actions = 0, questions = 0, questions_ok = 0, plus = 0, dollar = 0, bad_actions = 0;
     for (const EngFile& e : all_eng(data)) {
@@ -354,8 +375,9 @@ SILVER_TEST_DATA(ui_dialog_structure) {
     std::printf("     %zu Ereignisse, %zu Themenabläufe, %zu Aktionen\n", events, built, actions);
     check(bad_actions == 0, "Einträge ohne Antwort sind nur BREAKn, INTERUPT, INTERUPn");
     // 17 enden mit "?", die übrigen 16 sind Angebote ("Schaut euch meine Waren an!", "Für nur 30 Goldstücke.")
-    check(questions == 33 && questions_ok == 17,
-          "33 Antworten mit ?, davon 17 mit Fragezeichen am Ende, sonst Angebote");
+    check(questions == 33 && questions_ok == (edition.mac ? 21u : 17u),
+          "33 Antworten mit ?, davon 17 (Mac 21) mit Fragezeichen am Ende, sonst Angebote (" +
+              std::to_string(questions_ok) + ")");
     check(plus == 10 && dollar == 4, "10 Gefährtenwahlen (+), 4 Händler ($)");
 
     // gno/boilintr: Ereignis S_DVDJAN, Skript ruft "S_DvdJan"
@@ -370,7 +392,8 @@ SILVER_TEST_DATA(ui_dialog_structure) {
     UiAssets assets(data);
     DialogPanel box(assets);
     box.start(s);
-    check(box.active() && box.page_count() == 2 && box.current_page().lines[0] == "Hallo...?",
+    check(box.active() && box.page_count() == 2 &&
+              box.current_page().lines[0] == edition.by_language("Hallo...?", "Hello...?"),
           "erste Antwort: zwei Seiten");
     size_t clicks = 0, action_seen = 0;
     UiInput click;
@@ -428,17 +451,20 @@ SILVER_TEST_DATA(ui_menu) {
     GameData data(game_dir);
     UiAssets assets(data);
     const UiStrings& t = assets.strings();
-    check(t.get("START") == "Neues Spiel" && t.get("LOAD") == "Laden" && t.get("OPTIONS") == "Optionen" &&
-              t.get("QUIT") == "Spiel beenden" &&
-              t.get("BACK") ==
-                  "Zur\xfc"
-                  "ck",
+    const Edition edition = edition_of(game_dir);
+    const std::string start = edition.by_language("Neues Spiel", "Start");
+    check(t.get("START") == start && t.get("LOAD") == edition.by_language("Laden", "Load") &&
+              t.get("OPTIONS") == edition.by_language("Optionen", "Options") &&
+              t.get("QUIT") == edition.by_language("Spiel beenden", "Quit Game") &&
+              t.get("BACK") == edition.by_language("Zur\xfc"
+                                                   "ck",
+                                                   "Back"),
           "global.eng: Menütexte");
     std::printf("     %zu Texte in global.eng\n", t.size());
     MainMenu menu(assets);
-    check(
-        menu.buttons().size() == 5 && menu.buttons()[0].label() == "Neues Spiel" && menu.buttons()[2].label() == "Koop",
-        "Hauptmenü: 5 Einträge");
+    check(menu.buttons().size() == 5 && menu.buttons()[0].label() == start &&
+              menu.buttons()[2].label() == edition.by_language("Koop", "Co-op"),
+          "Hauptmenü: 5 Einträge");
     const Rect r = menu.buttons()[0].rect();
     UiInput in = mouse_at(r.x + r.w / 2, r.y + r.h / 2);
     in.left_down = in.left_pressed = true;
@@ -467,9 +493,10 @@ SILVER_TEST_DATA(ui_menu_controls) {
     const UiAssets assets(data);
     MainMenu menu(assets);
     menu.open(MainMenu::Page::Prefs);
+    const std::string classic = edition_of(game_dir).by_language("Klassisch", "Classic");
     const Button* row = nullptr;
     for (const Button& b : menu.buttons())
-        if (b.label() == "Klassisch") row = &b;
+        if (b.label() == classic) row = &b;
     check(row != nullptr && !menu.settings().modern_controls, "Einstellungen: Zeile Steuerung zeigt Klassisch");
     if (!row) return;
     const Rect r = row->rect();
@@ -556,8 +583,11 @@ SILVER_TEST_DATA(ui_dialog_speaker_names) {
     const GameData data(game_dir);
     const UiAssets assets(data);
     const DialogPanel names(assets);
-    check(names.display_name("GRANDAD") == "GRO\xdfVATER" && names.display_name("chronicl") == "SCHREIBER" &&
-              names.display_name("REBEL") == "REBELL" && names.display_name("VIVIENNE") == "VIVIENNE",
+    const Edition edition = edition_of(game_dir);
+    check(names.display_name("GRANDAD") == edition.by_language("GRO\xdfVATER", "GRANDAD") &&
+              names.display_name("chronicl") == edition.by_language("SCHREIBER", "THE CHRONICLER") &&
+              names.display_name("REBEL") == edition.by_language("REBELL", "REBEL") &&
+              names.display_name("VIVIENNE") == "VIVIENNE",
           "Sprechernamen aus global.eng, sonst der Name der ENG");
     check(assets.font("smalfont").has_glyph(0xdf), "smalfont hat ein \xdf");
 }
@@ -652,7 +682,9 @@ SILVER_TEST_DATA(ui_dialog_popup_place) {
     const Surface top = popup("GRANDAD", DialogPanel::kPopupY);
     const Rect face = drawn_bounds(top, 0, 71), name = drawn_bounds(top, 71, 480);
     check(is(face, 588, 12, 42, 58), "GRANDAD: portrait without a frame at " + text(face));
-    check(is(name, 581, 73, 54, 7), "GRANDAD: name on one line at " + text(name));
+    // Its name in global.eng: German with a sharp s, which reaches one line lower, English GRANDAD.
+    check(edition_of(game_dir).german ? is(name, 581, 73, 54, 7) : is(name, 587, 73, 43, 6),
+          "GRANDAD: name on one line at " + text(name));
     const Surface low = popup("GRANDAD", DialogPanel::kPopupOutroY);
     const Rect low_face = drawn_bounds(low, 0, 199);
     check(is(low_face, 588, 140, 42, 58), "end sequence: portrait at " + text(low_face));

@@ -18,6 +18,7 @@
 #include "assets/script.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "game/combat.h"
 #include "game/dialog_runner.h"
 #include "game/game_api_impl.h"
@@ -262,7 +263,8 @@ SILVER_TEST_DATA(combat_level_up_banner) {
 
     const silver::ui::UiAssets assets(data);
     // Der deutschen global.eng fehlt der Schlüssel, die Engine zeigt dann den Schlüssel selbst (docs/module-kampf.md).
-    check(assets.strings().get("LEVELUP") == "LEVELUP", "Text: " + assets.strings().get("LEVELUP"));
+    check(assets.strings().get("LEVELUP") == silver::test::edition_of(game_dir).by_language("LEVELUP", "Level Up"),
+          "Text: " + assets.strings().get("LEVELUP"));
     Surface screen(640, 480);
     screen.clear(rgb(255, 0, 255));
     silver::ui::draw_level_up(screen, assets, cs->level_up_left());

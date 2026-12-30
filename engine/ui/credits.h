@@ -13,6 +13,10 @@ class Surface;
 
 namespace silver::ui {
 
+// The player's original program, whose texts the credits show: silver.exe in the game folder. The GOG release for the
+// Mac has the data in Silver.app/Contents/Resources and the program in Silver.app/Contents/MacOS.
+std::string original_program(const GameData& data);
+
 // Abspann-Bildschirm nach dem Spielende (docs/module-ablauf.md). Ein tick() ist ein Bild des Originals (30 je
 // Sekunde). Belegt an der GOG-Exe 1.23 (0x49acf0 Zustand 14, 0x49b340 Text, 0x49b0b0 Bildwechsel, 0x4ad390 und
 // 0x4ad130 Überblenden, 0x4d02a0 Schrift):

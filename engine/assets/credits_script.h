@@ -14,6 +14,7 @@ namespace silver {
 //   +0x018  Bildtabelle, 7 Wörter je Eintrag: Name (Datei in levels/credit), x, y, 4 Laufzeitfelder; Name 0 am Ende
 //   +0x138  Programm aus Wörtern (0x6bb230): Werte über 5 sind Zeiger auf eine Textzeile, sonst ein Befehl.
 // Gesucht wird die Folge der Wortzahlen, nicht eine feste Adresse.
+// The program of the GOG release for the Mac (Contents/MacOS/Silver) has the same tables, at 0x300e10 in __data.
 struct CreditsOp {
     enum class Kind {
         NewLine = 0,  // eine Zeile weiter
@@ -42,8 +43,9 @@ struct CreditsScript {
     std::vector<CreditsOp> ops;  // endet mit End
 };
 
-// Liest Bildtabelle und Programm aus dem Inhalt einer silver.exe. Wirft std::runtime_error, wenn die Datei kein
-// PE32 ist oder die Tabellen nicht passen (andere Fassung). Die Meldung enthält keinen Text aus der Exe.
+// Liest Bildtabelle und Programm aus dem Inhalt einer silver.exe oder des Programms der Mac-Fassung von GOG. Wirft
+// std::runtime_error, wenn die Datei weder PE32 noch Mach-O mit 32 Bit ist oder die Tabellen nicht passen (andere
+// Fassung). Die Meldung enthält keinen Text aus der Exe.
 CreditsScript parse_exe_credits(ByteView exe);
 
 // Ersatz ohne lesbare Exe: nur die neun Bilder nacheinander, ohne Text. Reihenfolge und Lage wie in der Tabelle der

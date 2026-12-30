@@ -12,6 +12,7 @@
 #include "core/log.h"
 #include "gfx/surface.h"
 #include "platform/clock.h"
+#include "video/ogv_sound.h"
 #include "video/room_anim.h"
 #include "video/theora_film.h"
 #include "video/video_audio.h"
@@ -35,6 +36,7 @@ bool ends_with(const std::string& s, const std::string& end) {
 VideoView::VideoView(const GameData& data, const std::string& rel, bool loop, bool allow_room,
                      const std::string& video_dir)
     : data_(data), rel_(lower(rel)), loop_(loop) {
+    if (ends_with(rel_, ".avi") && !file_exists(data.path(rel)) && open_ogv(data.path(ogv_name()))) return;
     file_.reset(new MappedFile(data.path(rel)));
     if (ends_with(rel_, ".smk")) {
         smk_.reset(new SmackerDecoder(file_->view()));
@@ -56,18 +58,47 @@ VideoView::VideoView(const GameData& data, const std::string& rel, bool loop, bo
             if (s.type == "auds" && audio_stream_ < 0) audio_avi_ = avi_.get(), audio_stream_ = int(i);
         }
         avi_frames_ = avi_->streams.empty() ? 0 : avi_->streams[0].chunks.size();
+        fps_ = avi_->streams.empty() ? 0 : avi_->streams[0].frames_per_second();
         // Picture: first the .ogv that the GOG releases ship next to the AVI, else the converted copy
         // (tools/convert_videos.py). -video-dir asks for the converted copy of that folder. Either is only taken if it
         // is readable and fits the original.
-        if (video_dir.empty()) open_theora(data.path(rel_.substr(0, rel_.size() - 4) + ".ogv"));
+        if (video_dir.empty()) open_theora(data.path(ogv_name()));
         if (!picture_) open_converted(converted_video_path(data, rel_, video_dir));
         if (audio_stream_ >= 0) {
             const MappedFile& f = sound_file_ ? *sound_file_ : *file_;
-            avi_audio_.reset(new AviAudioDecoder(f.view(), audio_avi_->streams[size_t(audio_stream_)], audio_stream_));
+            sound_.reset(new AviAudioDecoder(f.view(), audio_avi_->streams[size_t(audio_stream_)], audio_stream_));
         }
     } else {
         throw std::runtime_error("-video: nur .smk und .avi");
     }
+}
+
+// "intro/intro.avi" -> "intro/intro.ogv"
+std::string VideoView::ogv_name() const {
+    return rel_.substr(0, rel_.size() - 4) + ".ogv";
+}
+
+// Without an AVI, as in the GOG release for the Mac: picture and sound of the .ogv. False if there is no such file.
+bool VideoView::open_ogv(const std::string& path) {
+    if (!file_exists(path)) return false;
+    file_.reset(new MappedFile(path));
+    std::unique_ptr<TheoraFilm> film(new TheoraFilm(file_->view()));
+    fps_ = film->frames_per_second();
+    if (!(fps_ > 0)) throw std::runtime_error("Ogg: film without a frame rate");
+    avi_frames_ = film->frame_count();
+    film->frame(0);
+    double sound = 0;
+    try {
+        std::unique_ptr<OgvSound> ogg(new OgvSound(file_->view()));
+        sound = ogg->seconds();
+        sound_ = std::move(ogg);
+    } catch (const std::exception& e) {
+        log_line("  no sound: %s", e.what());
+    }
+    log_line("Film %s: Theora %dx%d, %zu frames, %.2f/s, %.2f s of sound", path.c_str(), film->width(), film->height(),
+             avi_frames_, fps_, sound);
+    picture_ = std::move(film);
+    return true;
 }
 
 // The .ogv of the GOG release: picture only, the sound stays that of the AVI.
@@ -195,9 +226,8 @@ void VideoView::setup_room(const GameData& data, const std::string& rel) {
 
 // Ton bis zur Filmzeit until dekodieren und übergeben; false, wenn der Tonstrom zu Ende ist.
 bool VideoView::feed_avi_audio(double until) {
-    const double rate = audio_avi_->streams[size_t(audio_stream_)].sample_rate;
-    while (double(avi_audio_->frames_done()) < until * rate) {
-        if (!avi_audio_->next([this](const PcmBlock& b) { on_audio(b); })) {
+    while (sound_->seconds_done() < until) {
+        if (!sound_->next([this](const PcmBlock& b) { on_audio(b); })) {
             if (audio_) audio_->finish();
             return false;
         }
@@ -209,13 +239,12 @@ void VideoView::seek(double s) {
     if (s <= 0) return;
     base_ = -s;
     // Delta frames: catch the picture up now, not while the sound runs.
-    if (picture_) picture_->frame(size_t(s * avi_->streams[0].frames_per_second()));
-    if (avi_audio_) {
+    if (picture_) picture_->frame(size_t(s * fps_));
+    if (sound_) {
         // Ton bis zur Sprungstelle überspringen (ohne Rückruf), die Tonuhr beginnt dann bei audio_start_.
-        const double rate = audio_avi_->streams[size_t(audio_stream_)].sample_rate;
-        while (double(avi_audio_->frames_done()) < s * rate && avi_audio_->next(PcmCallback())) {
+        while (sound_->seconds_done() < s && sound_->next(PcmCallback())) {
         }
-        audio_start_ = double(avi_audio_->frames_done()) / rate;
+        audio_start_ = sound_->seconds_done();
     }
     log_line("Sprung auf %.2f s (Ton ab %.3f s)", s, audio_start_);
 }
@@ -224,15 +253,14 @@ void VideoView::restart_avi(double wall) {
     base_ = wall;
     audio_start_ = 0;
     avi_frame_ = 0;
-    if (avi_audio_) avi_audio_->rewind();
+    if (sound_) sound_->rewind();
     if (out_) audio_.reset(new VideoAudio(out_->mixer(), out_->latency_seconds()));
     if (picture_) picture_->frame(0);
 }
 
 double VideoView::duration() const {
     if (smk_) return smk_->frame_count() * smk_->frame_ms() / 1000.0;
-    const double fps = avi_ && !avi_->streams.empty() ? avi_->streams[0].frames_per_second() : 0;
-    return fps > 0 ? double(avi_frames_) / fps : 0;
+    return fps_ > 0 ? double(avi_frames_) / fps_ : 0;
 }
 
 bool VideoView::update(double wall_total) {
@@ -255,12 +283,12 @@ bool VideoView::update(double wall_total) {
         }
         return changed;
     }
-    if (avi_) {
+    if (avi_ || picture_) {
         // AVI: Uhr am Ton, wenn er läuft (video/video_audio.h), sonst Wanduhr. Ton eine halbe Sekunde voraus
         // dekodieren, damit die Tonquelle nicht leer läuft.
         const double t = audio_ && clock_ == Clock::Sound ? audio_start_ + audio_->clock(wall - audio_start_) : wall;
-        if (avi_audio_) feed_avi_audio(t + 0.5);
-        size_t frame = size_t(t * avi_->streams[0].frames_per_second());
+        if (sound_) feed_avi_audio(t + 0.5);
+        size_t frame = size_t(t * fps_);
         if (frame >= avi_frames_) {
             if (loop_) {
                 restart_avi(wall_total);

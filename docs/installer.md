@@ -51,12 +51,13 @@ Ist re-silver per Setup installiert (Apps-Eintrag `HKCU\...\Uninstall\re-silver`
 | GOG 1.23 deutsch (Build 22789) | `0fa0b607...ae3d507` | `d209c975...f14e3a2` |
 | GOG 1.23 English (build 22789) | `0fa0b607...ae3d507` | `265fca76...8cdf6f` |
 | GOG 1.23 Russian (build 22789) | `0fa0b607...ae3d507` | `bd8ac92f...8b6168` |
+| GOG 1.23 English for the Mac (build 22833) | none | `265fca76...8cdf6f` |
 
-Full values in `setup/game_check.cpp`. German measured on 2026-12-04, English and Russian on 2026-12-20 (GOG installers, build 22789, unpacked with innoextract). Other releases (other languages, CD) are not checked, the setup reports them as unknown.
+Full values in `setup/game_check.cpp`. German measured on 2026-12-04, English and Russian on 2026-12-20 (GOG installers, build 22789, unpacked with innoextract). The release for the Mac, measured on 2026-12-30, has no `silver.exe`; it is recognised by that, by its `global.eng` and by having no `silver\sound\hoot.wav`. Other releases (other languages, CD) are not checked, the setup reports them as unknown.
 
 ## Tests (4.12.2026, Entwicklungsrechner, Windows 11)
 
-- `silver_test` (`tests/test_game_check.cpp`): `setup_sha256` (SHA-256 gegen FIPS 180-2), `setup_check_missing_and_any_case` (leerer Ordner: fehlt `fixed.pal`; fremde Dateien in beliebiger Schreibweise: unbekannt), `setup_game_check` (echtes Spielverzeichnis, GOG 1.23). Volle Suite bestanden.
+- `silver_test` (`tests/test_game_check.cpp`): `setup_sha256` (SHA-256 gegen FIPS 180-2), `setup_check_missing_and_any_case` (leerer Ordner: fehlt `fixed.pal`; fremde Dateien in beliebiger Schreibweise: unbekannt), `setup_game_check` (echtes Spielverzeichnis, GOG 1.23), `setup_mac_release` (Mac-Fassung, mit den Texten des Spielordners). Volle Suite bestanden.
 - Frische Kopie der GOG-Installation ohne gewandelte Filme nach `C:\Program Files (x86)\GOG Galaxy\Games\Silver re-test` (Leerzeichen und Klammern im Pfad), für den eigenen Benutzer schreibgeschützt (Deny auf WriteData, AppendData, Attribute, Delete; nicht `icacls (W)`: das verweigert auch SYNCHRONIZE, dann lässt sich keine Datei mehr lesen). Setup aus einem Download-Ordner, ohne Adminrechte und ohne vorherige Installation:
   - still installiert (Exit 0), Startmenü- und Desktop-Verknüpfung (damals noch direkt auf `re-silver.exe` mit dem Silver-Ordner als Argument, noch ohne Launcher), Apps-Eintrag mit Version 0.1.0;
   - `re-silver.exe` wie über die Verknüpfung gestartet: Firmenlogo, Hauptmenü (Bildbeleg), Intro ohne Wandlung als Platzhalter mit Ton; `silver.log` und `saves\` landen im Installationsordner;

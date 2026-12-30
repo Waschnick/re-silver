@@ -23,11 +23,14 @@
 #include "audio/wave.h"
 #include "check.h"
 #include "core/file.h"
+#include "edition.h"
 #include "game/settings.h"
 #include "platform/clock.h"
 
 using namespace silver;
 using silver::test::check;
+using silver::test::Edition;
+using silver::test::edition_of;
 
 namespace {
 
@@ -90,10 +93,11 @@ SILVER_TEST(audio_wav_unfinished_header) {
 }
 
 SILVER_TEST_DATA(audio_wav_all) {
+    const Edition edition = edition_of(game_dir);
     GameData data(game_dir);
     const std::vector<std::string> files = data.find("wav");
     std::map<std::string, size_t> formats, chunk_orders;
-    size_t ok = 0, in_sound = 0, in_levels = 0, ima = 0, pcm = 0, fact_less = 0, fact_equal = 0, fact_more = 0,
+    size_t ok = 0, in_sound = 0, in_levels = 0, ima = 0, pcm = 0, ogg = 0, fact_less = 0, fact_equal = 0, fact_more = 0,
            no_fact = 0, with_loops = 0, smpl = 0, stream_checked = 0, stream_ok = 0;
     double total = 0, longest = 0, music_total = 0;
     std::string longest_name;
@@ -104,12 +108,15 @@ SILVER_TEST_DATA(audio_wav_all) {
             MappedFile mf(files[fi]);
             WaveInfo info = WaveInfo::parse(mf.view());
             const WaveFormat& f = info.format;
-            ++formats[fmt("%s %u Bit %s %u Hz", f.codec == WaveCodec::Pcm ? "PCM" : "IMA-ADPCM", f.bits,
-                          f.channels == 1 ? "mono" : "stereo", f.rate)];
+            ++formats[fmt("%s %u Bit %s %u Hz",
+                          f.codec == WaveCodec::Pcm      ? "PCM"
+                          : f.codec == WaveCodec::Vorbis ? "Vorbis"
+                                                         : "IMA-ADPCM",
+                          f.bits, f.channels == 1 ? "mono" : "stereo", f.rate)];
             std::string order;
             for (const std::string& c : info.chunks) order += (order.empty() ? "" : " ") + c;
             ++chunk_orders[order];
-            (f.codec == WaveCodec::Pcm ? pcm : ima)++;
+            (f.codec == WaveCodec::Pcm ? pcm : f.codec == WaveCodec::Vorbis ? ogg : ima)++;
             if (f.codec == WaveCodec::ImaAdpcm) {
                 if (!info.has_fact)
                     ++no_fact;
@@ -174,8 +181,18 @@ SILVER_TEST_DATA(audio_wav_all) {
     check(in_sound == 1032 && in_levels == 2199,
           fmt("1.032 unter sound/, 2.199 in Raumordnern (%zu, %zu)", in_sound, in_levels));
     check(ok == files.size(), fmt("alle WAV dekodierbar (%zu von %zu)", ok, files.size()));
-    check(ima == 3186 && pcm == 45, fmt("3.186 IMA-ADPCM, 45 PCM (%zu, %zu)", ima, pcm));
-    check(formats.size() == 8, fmt("8 Formate (%zu)", formats.size()));
+    if (edition.mac) {
+        // The same 3,231 sounds, each as .ogg with the rate and the channels of its WAV.
+        const std::map<std::string, size_t> vorbis = {{"Vorbis 16 Bit mono 11025 Hz", 1},
+                                                      {"Vorbis 16 Bit mono 22050 Hz", 1045},
+                                                      {"Vorbis 16 Bit mono 44100 Hz", 2135},
+                                                      {"Vorbis 16 Bit stereo 22050 Hz", 3},
+                                                      {"Vorbis 16 Bit stereo 44100 Hz", 47}};
+        check(ogg == 3231 && formats == vorbis, fmt("release for the Mac: 3,231 .ogg in 5 formats (%zu)", ogg));
+    } else {
+        check(ima == 3186 && pcm == 45, fmt("3.186 IMA-ADPCM, 45 PCM (%zu, %zu)", ima, pcm));
+        check(formats.size() == 8, fmt("8 Formate (%zu)", formats.size()));
+    }
     check(fact_more == 0 && no_fact == 0, "jede IMA-Datei hat fact, nie größer als die Blöcke");
     check(stream_checked > 100 && stream_ok == stream_checked,
           fmt("stückweises Lesen und Springen gleich ganzem Dekodieren (%zu von %zu)", stream_ok, stream_checked));
@@ -194,6 +211,34 @@ SILVER_TEST_DATA(audio_ima_reference) {
           fmt("IMA von Hand: 0 11 -19 -15 -18 (%d %d %d %d %d)", out[0], out[1], out[2], out[3], out[4]));
 
     GameData data(game_dir);
+    if (edition_of(game_dir).mac) {
+        // No WAV there. Vorbis may differ in the last bit from one computer to the next, so length and mean loudness
+        // stand for the samples: the length from the Ogg pages, the loudness from the decoder of ffmpeg.
+        struct Ogg {
+            const char* rel;
+            uint16_t channels;
+            uint32_t rate, frames;
+            double loudness;
+        };
+        const Ogg oggs[] = {
+            {"sound/hoot.wav", 1, 22050, 21542, 2451.6},
+            {"sound/march.wav", 2, 22050, 44748, 1352.0},
+            {"sound/hgull3.wav", 1, 11025, 58236, 3558.5},
+            {"levels/gno/entrance/proobv7.wav", 1, 44100, 949065, 1661.8},
+            {"sound/gno.wav", 2, 44100, 3896582, 1582.5},
+        };
+        for (const Ogg& o : oggs) {
+            const std::vector<uint8_t> bytes = read_file(data.path(o.rel));
+            const auto clip = decode_wave(view(bytes));
+            double sum = 0;
+            for (const int16_t s : clip->samples) sum += std::abs(int(s));
+            const double loudness = sum / double(clip->samples.size());
+            check(clip->channels == o.channels && clip->rate == o.rate && clip->frames() == o.frames &&
+                      std::fabs(loudness / o.loudness - 1) < 0.02,
+                  fmt("%s as in ffmpeg: %zu frames, mean loudness %.1f", o.rel, clip->frames(), loudness));
+        }
+        return;
+    }
     struct Ref {
         const char* rel;
         uint16_t channels;
@@ -622,6 +667,8 @@ SILVER_TEST_DATA(audio_sound_table) {
     }
     check(speech_file("gno/entrance", "?PROOBV7") == "levels/gno/entrance/proobv7.wav",
           "speech_file ohne Vorzeichen, klein");
-    check(replies == 2483 && spoken == 2031,
-          fmt("2.031 von 2.483 Antworten haben Sprache im Raumordner (%zu von %zu)", spoken, replies));
+    const bool mac = edition_of(game_dir).mac;  // English: other replies
+    check(replies == (mac ? 2498u : 2483u) && spoken == (mac ? 2043u : 2031u),
+          fmt("2.031 von 2.483 Antworten haben Sprache im Raumordner, Mac 2.043 von 2.498 (%zu von %zu)", spoken,
+              replies));
 }

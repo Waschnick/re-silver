@@ -15,6 +15,7 @@ target_link_libraries(silver_engine PUBLIC anvil::core)
 target_link_libraries(silver_engine PRIVATE anvil::lua)
 # Theora decoder for the movies (root CMakeLists.txt). PUBLIC: video/theora_film.h includes its headers.
 target_link_libraries(silver_engine PUBLIC silver_theora)
+target_link_libraries(silver_engine PRIVATE silver_vorbis)  # audio/vorbis.cpp
 if(WIN32)
   # gdi32/user32: Fenster und Bildausgabe per StretchDIBits (engine/platform/present_gdi_win32.cpp), auf jedem XP vorhanden.
   target_link_libraries(silver_engine PUBLIC gdi32 user32)
