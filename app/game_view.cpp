@@ -91,6 +91,7 @@ public:
     void advance(const GameSession& g) {
         if (!g.has_room()) return;
         sync(g);
+        update_depth_sets(g);
         update_room_anims(g);
     }
 
@@ -172,8 +173,17 @@ private:
         pak_file_ = read_file(g.room().pak_path);  // Raumvariante rep<n>.pak (game/story.h)
         pak_.reset(new RoomPak(parse_room_pak({pak_file_.data(), pak_file_.size()})));
         rd_.reset(new RoomData(parse_room_data(*pak_)));
+        plain_tiles_ = rd_->occlusion.tiles;
+        depth_sets_.clear();
         scene_.reset(new RoomScene(*pak_, *rd_));
         scene_->set_shadow(shadow_);
+    }
+
+    void update_depth_sets(const GameSession& g) {
+        if (depth_sets_ == g.depth_sets()) return;
+        depth_sets_ = g.depth_sets();
+        rd_->occlusion.tiles = plain_tiles_;
+        for (const int32_t n : depth_sets_) rd_->occlusion.apply_set(n);
     }
 
     void update_room_anims(const GameSession& g) {
@@ -258,6 +268,8 @@ private:
     std::vector<uint8_t> pak_file_;
     std::unique_ptr<RoomPak> pak_;
     std::unique_ptr<RoomData> rd_;
+    std::vector<OcclusionTile> plain_tiles_;  // as in the file, without the sets below
+    std::vector<int32_t> depth_sets_;
     std::unique_ptr<RoomScene> scene_;
     std::map<int32_t, AnimPlayer> players_;
     std::map<std::string, std::unique_ptr<ModelFile>> models_;

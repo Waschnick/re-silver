@@ -640,6 +640,7 @@ SILVER_TEST_DATA(dialog_override_names) {
     std::vector<uint8_t> old = save;
     check(old[size_t(list_at)] == 2, "two names in the savegame");
     old.erase(old.begin() + list_at, old.begin() + list_at + 4 + 2 * 8);
+    old.resize(old.size() - 4);  // version 26: depth tiles of the room, none here
     old[0] = 24;
     load_session(loaded, {old.data(), old.size()});
     check(find_speaker(loaded, "ALBERT") && shown(loaded, "ALBERT") == "-", "version 24 loads, without the names");

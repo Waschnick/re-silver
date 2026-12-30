@@ -44,7 +44,7 @@ struct OcclusionTile {
 };
 
 // Zusatzsatz: Ersatzkacheln für einen Ausschnitt (12 Räume, z. B. gno/courtyrd mit 19, palace/s_circle mit 45
-// Sätzen). Vermutet: je ein Satz für ein Bild einer Raumanimation.
+// Sätzen). Script function 78 puts one in, e.g. when a door has opened.
 struct OcclusionSet {
     uint32_t record_offset = 0;  // = Tabelleneintrag seiner ersten Kachel (belegt)
     int tile_x = 0, tile_y = 0, tiles_w = 0, tiles_h = 0;
@@ -59,6 +59,9 @@ struct RoomOcclusion {
     std::vector<OcclusionTile> tiles;  // tiles_x * tiles_y, zeilenweise
     std::vector<OcclusionSet> sets;
 
+    // Puts set n over the tiles of the room (script function 78, Mac program 0x9c3fc). Tiles outside of the room are
+    // left out. false if there is no such set.
+    bool apply_set(int32_t n);
     const OcclusionTile* tile_at(int px, int py) const;
     // Verdeckt der Hintergrund am Pixel eine Figur in der Kameratiefe depth? Regel (vermutet): Lage mit der
     // kleinsten Tiefe >= depth nehmen, sonst die fernste; Kachel ohne Lagen verdeckt nie.

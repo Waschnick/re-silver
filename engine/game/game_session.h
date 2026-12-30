@@ -269,6 +269,9 @@ public:
     const std::vector<RoomAnim>& room_anims() const { return room_anims_; }
     // Nach dem letzten Bildwechsel sortiert, das oberste Bild zuletzt.
     std::vector<const RoomAnim*> room_anims_in_draw_order() const;
+    // Sets of depth tiles that the script has put into this room (78), in this order. The view carries them out
+    // (RoomOcclusion::apply_set).
+    const std::vector<int32_t>& depth_sets() const { return depth_sets_; }
     const std::string& music() const { return music_; }
     // Dialoge (docs/module-dialoge.md): Zustand für Darstellung und Tests.
     const DialogRunner& dialog() const { return *dialog_; }
@@ -409,6 +412,7 @@ private:
     int32_t next_handle_id_ = 1000;
     std::vector<Command> queue_;
     std::vector<RoomAnim> room_anims_;
+    std::vector<int32_t> depth_sets_;  // every set at most once
     std::vector<Vec3> waypoints_;
     std::vector<HeroTeleport> teleports_;
     void use_teleport(Actor& a, Vec3 before);
