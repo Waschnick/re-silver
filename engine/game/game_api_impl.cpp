@@ -255,6 +255,22 @@ int32_t GameApiImpl::char_turn_to_pos(int32_t char_ptr, int32_t pos_ptr) {
     return 0;
 }
 
+// 23 and 54 (Mac 1.23, 0x6a82f and 0x6a715) turn a figure as 53 (0x6a7d7) does, towards another figure or towards
+// coordinates.
+int32_t GameApiImpl::fn_23(int32_t char_ptr, int32_t target_ptr) {
+    handled(23);
+    Actor* a = actor(char_ptr);
+    const Actor* target = actor(target_ptr);
+    if (a && target) a->yaw = yaw_to(a->position, target->position, a->yaw);
+    return 0;
+}
+
+int32_t GameApiImpl::fn_54(int32_t char_ptr, int32_t x, int32_t y, int32_t z) {
+    handled(54);
+    if (Actor* a = actor(char_ptr)) a->yaw = yaw_to(a->position, {float(x), float(y), float(z)}, a->yaw);
+    return 0;
+}
+
 // Wegpunkte (8, 16, 63): create_waypoint legt einen Punkt in eine Liste des Raums (Rückgabe wird in den Skripten
 // nie benutzt), add_waypoint_to_char gibt der Figur den Punkt mit diesem Index (courtyrd: 0 bis 3 nach vier
 // create_waypoint), clear_char_waypoints leert die Liste. Die Figur geht die Punkte reihum ab (vermutet: Streife).
