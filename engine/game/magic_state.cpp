@@ -153,10 +153,8 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         h.orb = read_orb(in);
         for (int& l : h.level) l = read_level(in);
         h.mp_fraction = in.f32();
-        h.ready_tick = in.i64();
-        h.last_orb = read_orb(in);
         h.ready_tick = in.ticks();
-        h.last_orb = in.i32();
+        h.last_orb = read_orb(in);
     }
     std::vector<Effect> effects(in.count(16));
     for (Effect& e : effects) {

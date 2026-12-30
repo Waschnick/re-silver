@@ -9,7 +9,6 @@
 14	missing	stops a looping effect at a place, often at a fire
 18	open	verdante/mushring, last step of the healing
 21	open	rain/rain_loc, Sekune with her bow
-23	missing	turns a figure to another one
 28	missing	shoots at a figure (catapult, archer)
 29	missing	shoots with the bow at a place
 31	missing	casts a spell at a place (haven/h_camptp)
@@ -19,7 +18,6 @@
 40	open	gno/gnosnake and rain/lighttow, a figure that was struck down
 42	missing	puts the chronicler back to his place
 50	open	winter/pass1 and gno/screen6, flying imps and the leopard
-54	missing	turns a figure to a place
 58	missing	the beholders use their ring of invisibility
 59	open	winter/icecave4, around the walk into the cave
 60	missing	ends the fight of a figure
@@ -28,11 +26,9 @@
 65	missing	effect that stays with a figure, 303 ends it
 73	open	before three scenes that make new figures
 76	missing	has a short piece of music ended? (gno/libarea5)
-78	missing	picture n of the room now covers figures with its new depth, an open door for one
 84	nothing	first weapon of a hero, read from the character script (CombatSystem::default_weapon)
 85	missing	a figure uses an item (potion) or takes a spell in hand
 86	missing	a figure takes a weapon in hand
-89	missing	stops a looping sound
 90	open	after the music has changed, always -1
 93	open	heroes before a new order to walk or stop
 100	missing	random enemies of a room (gno/entouter)
@@ -42,11 +38,7 @@
 116	open	gno/entouter, compared with a coordinate
 117	missing	sound that moves with a figure (gno/boilarea)
 123	open	rain/tavern01, Jug before he gets the axe
-127	missing	fades a looping sound in
 128	missing	does a figure hold a weapon for close combat?
-135	missing	is a figure in no fight?
-136	missing	has a figure noticed an opponent?
-140	missing	is there room for another figure?
 143	nothing	loads a figure in advance, the engine loads on demand
 144	open	lmetalon/met_beam
 148	missing	moves the raft (rain/wizard, rain/cld_rd_3)
@@ -55,10 +47,8 @@
 156	missing	throws an item up or stops it
 157	missing	makes the lift in gno/goingdwn
 158	open	haven/h_oracle
-159	missing	fades a looping sound out
 163	open	chains/chain, David before the fight with Fugue
 167	open	gno/libarea3, the imps with the horn
-172	missing	was a companion left out in the last choice?
 177	open	where a fight ends and a scene begins
 180	missing	ends the effect at a door (64)
 185	nothing	list of the interface pictures, the engine loads them by name
@@ -67,14 +57,12 @@
 195	open	verdante/davhouse, end of the script
 197	open	before the flight points of a flying figure
 206	nothing	writes a number to the log of the developers
-208	missing	how many shots are on their way?
 217	missing	makes a figure the raft that carries others
 220	open	gno/entouter, David at the door
 222	missing	restores life and magic (verdante/mushring)
 224	missing	finds an item of a figure
 225	missing	puts a figure on the raft
 231	missing	casts a spell at a place (rain/inwiztow)
-236	missing	plays a sound of a loaded set
 237	nothing	key for the tests of the developers (chains/room2, F5 and F6)
 238	missing	takes away an item that lies in the room
 240	missing	flash from a place at a figure (haven/h_torain)
@@ -82,21 +70,17 @@
 243	open	haven/h_oracle, a number that rises from 1.0 to 3.0
 245	open	gno/libarea5, the yellow imp
 250	missing	effect with which a figure vanishes
-251	missing	pitch of a sound
 252	missing	takes a figure off the raft
 254	open	pirates in rain, after they are made
 256	missing	the camera goes to a figure
 257	open	rain/tavern01, after Jug has joined
 259	open	after a final enemy is made, maybe its bar of life
 260	open	between calls of 262 with the same module
-265	open	minor figures after they are made
 270	open	three inner rooms on entering, goes with 61
 271	open	0, 1 or 2 for a figure
 274	open	spires/steproom, items
 275	missing	moves the view by some pixels (outro)
 276	open	after the music has changed, 1 or 64
-281	missing	a value of a sound (verdante/davhouse)
-282	missing	a sound from the left or the right
 285	open	47 rooms after saving with the chronicler
 292	missing	stops the music
 294	open	haven/h_camptp, Sekune's shooting practice

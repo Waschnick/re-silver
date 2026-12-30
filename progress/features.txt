@@ -24,10 +24,8 @@ Scripts | Waiting and script variables | vm_wait_and_vars
 Scripts | Run all room scripts (with a stand-in for the game) | vm_all_scripts,script_errors
 Scripts | Script function table | vm_function_table,function_survey
 Scripts | Every script function handled or listed with a reason | function_coverage_list,function_coverage_scripts
-Scripts | Room for another figure (140) | -
-Scripts | Companions left out in the last choice (172) | -
-Scripts | Guards that notice somebody, end of a fight, shots under way (135, 136, 208) | -
-Scripts | Turning to a figure or place (23, 33, 54) | -
+Scripts | Turning to a figure or place (23, 54) | script_turning_calls,script_turning_ray_sec
+Scripts | Turning to a place at once (33) | -
 Scripts | Blows, shots and spells of scenes (12, 28, 29, 31, 152, 231, 240) | -
 Scripts | Figures use, draw and put away items (58, 85, 86, 128, 224, 306) | -
 Scripts | Placing figures and healing (36, 42, 60, 222) | -
@@ -35,7 +33,8 @@ Scripts | Rafts and the lift (0, 148, 157, 217, 225, 252) | -
 Scripts | Effects: stop, on figures, vanishing, transparent (14, 65, 180, 241, 250, 303) | -
 Scripts | Camera to a figure, view offset (256, 275) | -
 Scripts | Items: afford, throw, take away (108, 156, 238) | -
-Scripts | Sounds: loops, fading, pitch, side, cries (89, 117, 127, 149, 159, 236, 251, 281, 282) | -
+Scripts | Sounds: loops, fading, pitch, side (89, 127, 159, 236, 251, 281, 282) | script_sounds_calls,script_sounds_rooms,script_sounds_reach_the_output
+Scripts | Sounds: cries (117, 149) | -
 Scripts | Music: ended, stop (76, 292) | -
 Scripts | Random enemies of a room (100) | -
 Scripts | Script functions whose effect is not established yet | -
@@ -49,7 +48,6 @@ Rooms | Room scenes and projection | scene_projection_room,scene_floor,scene_roo
 Rooms | Occlusion by the scenery | scene_occlusion,room_anim_occlusion_sets
 Rooms | Open doors no longer cover the hero (78) | room_occlusion_apply_set,scene_open_door,savegame_depth_sets
 Rooms | Room animations | room_anims
-Rooms | Depth of room pictures that scripts change, open doors (78) | -
 Rooms | Walking on the floor mesh | navigation_boilarea,navigation_all_rooms
 Rooms | Exits and room changes | game_exit,story_probes
 Rooms | All rooms reachable | story_reach,world_graph_reachability

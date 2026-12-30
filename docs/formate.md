@@ -16,15 +16,11 @@ Unter `silver/` liegen 10.284 Dateien (1,63 GB): `chars/` (Figuren, Animationen)
 | `.raw` | 2 | Vollbild (Titel `levels/menu.raw`, `levels/global/jarrah.raw`) | belegt |
 | `.eng` | 119 | Dialogtexte, verschlüsselt | belegt |
 | `.sct` | 461 | Raumskripte | belegt, Bedeutung der Funktionen offen (`docs/module-script.md`) |
-| `.smk` | 362 | Smacker-Filme (Zwischensequenzen, Raumanimationen) | offen |
-| `.wav` | 3.231 | Ton und Sprache | offen |
 | `.smg` | 359 | addition of the GOG releases: the Smacker films again, packed with LZ4 | proven; taken where a copy has no `.smk`, as the GOG release for the Mac (`docs/module-video.md`, "SMG") |
 | `.ogg` | 3,231 | addition of the GOG releases: every WAV again as Ogg Vorbis | proven; taken where a copy has no WAV, as the GOG release for the Mac (`docs/module-ton.md`) |
 | `.ogv` | 4 | addition of the GOG releases: the AVI movies as Theora | proven, the engine takes the picture from them, and the sound too where a copy has no AVI, as the GOG release for the Mac (`docs/module-video.md`) |
 | `.smk` | 362 | Smacker-Filme (Zwischensequenzen, Raumanimationen) | belegt (`docs/module-video.md`) |
 | `.wav` | 3.231 | Ton und Sprache | belegt (`docs/module-ton.md`) |
-| `.ogg`, `.smg` | 3.231, 359 | Zusätze der GOG-Fassung (Ogg-Fassungen der WAV, `.smg` neben 359 der 362 `.smk`) | von der Engine nicht gelesen, sie nimmt `.wav` und `.smk` |
-| `.avi`, `.ogv` | 4, 4 | Filme in `intro/`, die `.ogv` (Theora) sind ein Zusatz der GOG-Fassung | belegt, das Bild kommt aus der `.ogv`, der Ton aus dem AVI (`docs/module-video.md`) |
 
 Die GOG-Exe ist eine Portierung auf SDL2 und OpenGL (`sdl2.dll`, `shaders/`), mit der Engine hier hat sie nichts zu tun.
 

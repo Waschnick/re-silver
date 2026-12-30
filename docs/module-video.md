@@ -26,7 +26,6 @@ Stand 02.12.2026, geprüft an der GOG-Fassung 1.23 deutsch (Build 22789). Meilen
 | `.avi` | 4 | `intro/`: intro (190 MB), info, out2, outcomp |
 
 `.smg` neben den SMK ist ein Zusatz der GOG-Fassung; die Engine nimmt sie nur, wo es keine SMK gibt (section "SMG"). Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
-`.smg` neben 359 der 362 SMK ist ein Zusatz der GOG-Fassung und wird nicht benutzt. Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
 
 ## Smacker
 
