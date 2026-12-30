@@ -9,6 +9,7 @@
 #include "platform/present_gdi_win32.h"
 #include "platform/presenter_win32.h"
 #else
+#include "platform/keys_sdl.h"
 #include "re/sdl/window.h"
 #endif
 
@@ -211,7 +212,7 @@ public:
     HWND handle() const { return win_->native_handle(); }
     int width() const { return win_->width(); }
     int height() const { return win_->height(); }
-    bool key_down(int virtual_key) const { return win_->key_down(virtual_key); }
+    bool key_down(int virtual_key) const { return held_.down(virtual_key); }
     int mouse_x() const { return win_->mouse_x(); }
     int mouse_y() const { return win_->mouse_y(); }
     void mouse_in(int src_w, int src_h, int& x, int& y) const { win_->mouse_in(src_w, src_h, x, y); }
@@ -224,6 +225,7 @@ public:
 
 private:
     std::unique_ptr<re::sdl::Window> win_;
+    HeldKeys held_;
     bool integer_ = true;  // as in re::sdl::Window, for set_mouse_in
 };
 
