@@ -48,6 +48,8 @@ public:
     int32_t char_approach_char_pos(int32_t src_char_ptr, int32_t dest_char_ptr, int32_t radius) override;
     int32_t is_char_standing(int32_t char_ptr) override;
     int32_t char_turn_to_pos(int32_t char_ptr, int32_t pos_ptr) override;
+    int32_t fn_23(int32_t char_ptr, int32_t target_ptr) override;               // char_turn_to_char
+    int32_t fn_54(int32_t char_ptr, int32_t x, int32_t y, int32_t z) override;  // char_turn_to
     int32_t clear_char_waypoints() override;
     int32_t char_stop(int32_t char_ptr) override;
     int32_t get_char_handle_id(int32_t char_ptr) override;
