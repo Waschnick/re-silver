@@ -136,6 +136,18 @@ const OcclusionTile* RoomOcclusion::tile_at(int px, int py) const {
     return &tiles[size_t(ty) * tiles_x + tx];
 }
 
+bool RoomOcclusion::apply_set(int32_t n) {
+    if (n < 0 || size_t(n) >= sets.size()) return false;
+    const OcclusionSet& set = sets[size_t(n)];
+    for (int y = 0; y < set.tiles_h; ++y)
+        for (int x = 0; x < set.tiles_w; ++x) {
+            const int tx = set.tile_x + x, ty = set.tile_y + y;
+            if (tx < 0 || ty < 0 || tx >= tiles_x || ty >= tiles_y) continue;
+            tiles[size_t(ty) * size_t(tiles_x) + size_t(tx)] = set.tiles[size_t(y) * size_t(set.tiles_w) + size_t(x)];
+        }
+    return true;
+}
+
 bool RoomOcclusion::hides(int px, int py, float depth) const {
     const OcclusionTile* t = tile_at(px, py);
     if (!t || t->layers.empty()) return false;

@@ -137,6 +137,7 @@ void GameSession::reset_state() {
     next_handle_id_ = 1000;
     queue_.clear();
     room_anims_.clear();
+    depth_sets_.clear();
     waypoints_.clear();
     teleports_.clear();
     room_memory_.clear();
@@ -827,6 +828,7 @@ void GameSession::enter_room(const std::string& name, int arrival_exit, bool pla
     generators_->clear();
     charscripts_->clear();
     room_anims_.clear();
+    depth_sets_.clear();
     waypoints_.clear();
     teleports_.clear();
     magic_->leave_room();
@@ -1001,6 +1003,7 @@ uint64_t GameSession::state_hash() const {
     for (uint32_t b = 0; b < GameVars::kGlobalCount; ++b) fnv_i(h, vars_.global(b));
     fnv(h, music_.data(), music_.size());
     for (const RoomAnim& r : room_anims_) fnv(h, r.name.data(), r.name.size());
+    for (const int32_t n : depth_sets_) fnv_i(h, n);
     fnv_i(h, int64_t(dialog_->hash()));
     fnv_i(h, input_system_);
     fnv_i(h, int64_t(magic_->state_hash()));

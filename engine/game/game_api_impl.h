@@ -77,6 +77,7 @@ public:
     // ---- Raum ----
     int32_t save_pos_to_room_memory(int32_t id, int32_t x, int32_t y, int32_t z) override;
     int32_t char_exit_door(int32_t char_ptr, int32_t door_number) override;
+    int32_t fn_78(int32_t set) override;  // apply_depth_set
     int32_t play_2d_anim(int32_t anim_name_ptr, int32_t on_repeat, int32_t a2, int32_t play_flag_ptr) override;
     int32_t load_pos_from_room_memory(int32_t id, int32_t unpack_memory_location) override;
     int32_t fn_278(int32_t zone, int32_t room, int32_t state) override;
