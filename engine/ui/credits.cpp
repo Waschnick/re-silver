@@ -17,7 +17,7 @@ constexpr size_t kTextColours = 0x60;  // 32 Farben am Anfang der Palette
 
 CreditsScript load_script(const GameData& data) {
     try {
-        const std::vector<uint8_t> exe = read_file(path_join(data.root(), "silver.exe"));
+        const std::vector<uint8_t> exe = read_file(original_program(data));
         CreditsScript s = parse_exe_credits({exe.data(), exe.size()});
         for (const CreditsPicture& p : s.pictures)
             if (!file_exists(data.path("levels/credit/" + p.file)))
@@ -30,6 +30,12 @@ CreditsScript load_script(const GameData& data) {
 }
 
 }  // namespace
+
+std::string original_program(const GameData& data) {
+    const std::string exe = data.root_path("silver.exe");
+    const std::string mac = data.root_path("../MacOS/Silver");
+    return !file_exists(exe) && file_exists(mac) ? mac : exe;
+}
 
 Credits::Credits(const GameData& data) : script_(load_script(data)) {
     for (const CreditsPicture& p : script_.pictures) {

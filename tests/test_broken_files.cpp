@@ -31,6 +31,7 @@
 #include "core/rnc.h"
 #include "game/game_session.h"
 #include "game/savegame.h"
+#include "mac_program.h"
 #include "script/game_vars.h"
 #include "script/null_api.h"
 #include "script/vm.h"
@@ -643,6 +644,17 @@ SILVER_TEST_DATA(broken_scripts) {
                  [](ByteView b) { ui::parse_map_locations(parse_script(b)); });
     read_changed("sfxdefs.sct", game_file(data, "sound/sfxdefs.sct"), {100, kWholeFile, repair_script},
                  [](ByteView b) { parse_sound_table(parse_script(b)); });
+}
+
+// The program that the credits are read from, that of the GOG release for the Mac.
+SILVER_TEST(broken_mac_program) {
+    const Bytes program = silver::test::small_mac_program();
+    const Reader read = [](ByteView b) { parse_exe_credits(b); };
+    read_changed("program for the Mac", program, {400, kWholeFile, {}}, read);
+    Bytes endless = program;
+    endless[16] = endless[17] = endless[18] = endless[19] = 0xff;  // four billion commands
+    std::memset(&endless[28 + 4], 0, 4);                           // the first has no size
+    check(throws([&] { read(view(endless)); }), "a command without a size is refused");
 }
 
 SILVER_TEST_DATA(broken_dialogs_sounds_and_credits) {
