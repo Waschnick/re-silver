@@ -241,6 +241,13 @@ int32_t GameApiImpl::is_char_standing(int32_t char_ptr) {
     return !a->moving() && !a->one_shot ? 1 : 0;
 }
 
+// 172 (Mac program 0x263f7): 1 for a companion the player has just left out, until 258 sends him to the camp. The
+// original marks him in his record of valid_hero_list_p and compares only the kind of the figure (the upper half).
+int32_t GameApiImpl::fn_172(int32_t handle_id) {
+    handled(172);
+    return s_.camp().left_behind(handle_id);
+}
+
 int32_t GameApiImpl::fn_258(int32_t door) {
     handled(258);
     s_.camp().send(door);

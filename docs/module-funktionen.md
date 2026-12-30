@@ -147,7 +147,7 @@ Reihenfolge nach Wirkung, jeweils mit den Funktionen aus `docs/funktionen.tsv`:
 2. Skript-Raumwechsel 230 mit Lage und Zielzustand (ohne Türankunft, `get_entry_door()` = -1), 193 für einzelne Figuren, 44 Figuren durch Ausgänge.
 3. Weltkarte aus `map.sct` mit besuchten Orten, Gegenstand 107, Ankunft über Ausgang aus Spalte 3.
 4. Filme 203 (SMK) und 204 (AVI), `MovieActive` solange ein Film läuft; Spielende 38; Vorspann und Abspann aus der Exe (`intro.avi`, `outroa.smk`) selbst anstoßen.
-5. Zählfunktionen der Handlung: Orbs (66 mit David und Orbnummer), Gold (134, 272), Gegenstände (174, 176, 175), Gefährten (172), Dialogantworten (109, 219).
+5. Zählfunktionen der Handlung: Orbs (66 mit David und Orbnummer), Gold (134, 272), Gegenstände (174, 176, 175), abgewählte Gefährten (172), Dialogantworten (109, 219).
 6. Start: neues Spiel in verdante/dockside Zustand 1 ausprobieren (Vorspiel), sonst davhouse wie bisher.
 
 ## Offene Punkte
