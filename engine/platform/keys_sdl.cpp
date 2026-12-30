@@ -54,18 +54,7 @@ int vk_from_sdl_key(int keycode, int scancode) {
     if (scancode >= SDL_SCANCODE_1 && scancode <= SDL_SCANCODE_0 && !letter_or_digit(known))
         return scancode == SDL_SCANCODE_0 ? '0' : '1' + (scancode - SDL_SCANCODE_1);
     if (known) return known;
-    if (keycode >= SDLK_KP_1 && keycode <= SDLK_KP_9) return VK_NUMPAD0 + 1 + (keycode - SDLK_KP_1);
-    switch (keycode) {
-        case SDLK_KP_0:
-            return VK_NUMPAD0;
-        case SDLK_KP_PERIOD:
-        case SDLK_KP_COMMA:
-            return VK_DECIMAL;
-        case SDLK_PAUSE:
-            return VK_PAUSE;
-        default:
-            return vk_from_place(scancode);
-    }
+    return vk_from_place(scancode);
 }
 
 void HeldKeys::handle(const void* event) {
