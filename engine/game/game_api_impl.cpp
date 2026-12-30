@@ -983,6 +983,17 @@ int32_t GameApiImpl::stop_bgm(int32_t /*unknown*/) {
 
 int32_t GameApiImpl::play_loaded_sound(int32_t sound_num, int32_t mode, int32_t sound_set, int32_t pos_ptr) {
     handled(162);
+    return start_sound(sound_num, mode, sound_set, pos_ptr);
+}
+
+// 236 is 162 with a position in whole numbers instead of a live one (Mac 1.23, 0x6e02d calls 0x94739). Here
+// resolve_pos tells the two apart.
+int32_t GameApiImpl::fn_236(int32_t sound_num, int32_t mode, int32_t sound_set, int32_t pos_ptr) {
+    handled(236);
+    return start_sound(sound_num, mode, sound_set, pos_ptr);
+}
+
+int32_t GameApiImpl::start_sound(int32_t sound_num, int32_t mode, int32_t sound_set, int32_t pos_ptr) {
     const int32_t h = kSoundBase + next_sound_++;
     Vec3 p;
     const bool has_pos = pos_ptr != 0 && resolve_pos(pos_ptr, p);
@@ -1016,8 +1027,55 @@ int32_t GameApiImpl::set_sound_volume(int32_t sound_ptr, int32_t volume) {
 
 int32_t GameApiImpl::stop_playing_sound(int32_t sound_ptr) {
     handled(293);
+    end_sound(sound_ptr, 0);
+    return 0;
+}
+
+void GameApiImpl::end_sound(int32_t sound_ptr, int32_t hundredths) {
     s_.loop_sounds_.erase(sound_ptr);
-    s_.sinks_.audio->stop_sound(sound_ptr);
+    if (hundredths > 0)
+        s_.sinks_.audio->fade_out(sound_ptr, hundredths);
+    else
+        s_.sinks_.audio->stop_sound(sound_ptr);
+}
+
+// 89 (Mac 1.23, 0x956ff): fades out in 0.6 seconds, during the end sequence it stops at once.
+int32_t GameApiImpl::fn_89(int32_t sound_ptr) {
+    handled(89);
+    end_sound(sound_ptr, s_.vars_.global(GameVars::kPlayOutro) == 1 ? 0 : 60);
+    return 0;
+}
+
+// 127 (Mac 1.23, 0x955c5) and 159 (0x954e1), carried out by 0x95320: the duration is in hundredths of a second.
+int32_t GameApiImpl::fn_127(int32_t sound_ptr, int32_t hundredths) {
+    handled(127);
+    s_.sinks_.audio->fade_in(sound_ptr, hundredths);
+    return 0;
+}
+
+int32_t GameApiImpl::fn_159(int32_t sound_ptr, int32_t hundredths) {
+    handled(159);
+    end_sound(sound_ptr, hundredths);
+    return 0;
+}
+
+// 251 (Mac 1.23, 0x956a6): samples per second, replaces the rate of the file.
+int32_t GameApiImpl::fn_251(int32_t sound_ptr, int32_t hz) {
+    handled(251);
+    s_.sinks_.audio->set_frequency(sound_ptr, hz);
+    return 0;
+}
+
+// 281 and 282 are the same (Mac 1.23, 0x9509a and 0x95186): 64 is the middle, as for a sound with a position (0x94fe0).
+int32_t GameApiImpl::fn_281(int32_t sound_ptr, int32_t pan) {
+    handled(281);
+    s_.sinks_.audio->set_pan(sound_ptr, pan);
+    return 0;
+}
+
+int32_t GameApiImpl::fn_282(int32_t sound_ptr, int32_t pan) {
+    handled(282);
+    s_.sinks_.audio->set_pan(sound_ptr, pan);
     return 0;
 }
 

@@ -17,6 +17,11 @@ public:
     virtual void stop_music() = 0;
     virtual void stop(SoundHandle h) = 0;
     virtual void set_volume(SoundHandle h, float volume) = 0;
+    // As in Mixer.
+    virtual void set_pan(SoundHandle h, float pan) = 0;
+    virtual void set_frequency(SoundHandle h, int32_t hz) = 0;
+    virtual void fade_in(SoundHandle h, float seconds) = 0;
+    virtual void fade_out(SoundHandle h, float seconds) = 0;
     virtual void stop_all() = 0;
     // Effekte und Sprache anhalten (true) oder weiterlaufen lassen; die Musik läuft weiter.
     virtual void set_hold(bool hold) = 0;

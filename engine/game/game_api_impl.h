@@ -161,6 +161,13 @@ public:
     int32_t play_bgm(int32_t name_ptr) override;
     int32_t set_sound_volume(int32_t sound_ptr, int32_t volume) override;
     int32_t stop_playing_sound(int32_t sound_ptr) override;
+    int32_t fn_236(int32_t sound_num, int32_t mode, int32_t sound_set, int32_t pos_ptr) override;  // play_set_sound
+    int32_t fn_89(int32_t sound_ptr) override;                                                     // stop_sound_loop
+    int32_t fn_127(int32_t sound_ptr, int32_t hundredths) override;                                // fade_in_sound
+    int32_t fn_159(int32_t sound_ptr, int32_t hundredths) override;                                // fade_out_sound
+    int32_t fn_251(int32_t sound_ptr, int32_t hz) override;   // set_sound_frequency
+    int32_t fn_281(int32_t sound_ptr, int32_t pan) override;  // as 282
+    int32_t fn_282(int32_t sound_ptr, int32_t pan) override;  // set_sound_pan
 
     // ---- Kamera ----
     int32_t is_not_force_scrolling() override;
@@ -224,6 +231,8 @@ private:
     void take_global_inventory(const Actor& a);          // global_inventory_p an eine neue Figur
     void join_if_hero(Actor& a, const std::string& id);  // Vorsilbe h ohne Punkt: in die Gruppe (bis 3)
     void handled(uint32_t function);
+    int32_t start_sound(int32_t sound_num, int32_t mode, int32_t sound_set, int32_t pos_ptr);  // 162, 236
+    void end_sound(int32_t sound_ptr, int32_t hundredths);  // 89, 159, 293; 0: at once
     int32_t placeholder(uint32_t function, const int32_t* args, size_t argc);
     bool past_line(int32_t line_ptr, const Vec3& p);                    // 138, 299
     std::vector<Actor*> group_members(int32_t group);                   // game/group_api.cpp

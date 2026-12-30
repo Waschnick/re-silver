@@ -77,6 +77,11 @@ public:
     void set_hold(bool hold);
     void set_volume(SoundHandle h, float volume);
     void set_pan(SoundHandle h, float pan);
+    // Samples per second at which the sound is read from now on, whatever its file says. 0 and less change nothing.
+    void set_frequency(SoundHandle h, int32_t hz);
+    // From silence to the volume of the sound, or from there to silence, where the sound ends. Not for a PcmFeed.
+    void fade_in(SoundHandle h, float seconds);
+    void fade_out(SoundHandle h, float seconds);
     // true, solange der Ton läuft (endet von selbst, wenn er ohne Schleife ausgespielt ist).
     bool playing(SoundHandle h);
     size_t voice_count();
@@ -111,10 +116,12 @@ private:
         uint64_t pos = 0;           // Leseposition in Eingabe-Abtastpunkten, Festkomma 32.32
         uint64_t step = 0;          // Vorschub je Ausgabe-Zeitpunkt, Festkomma 32.32
         float volume = 1, pan = 0;
+        float fade = 1, fade_step = 0;  // factor on top of the volume, change per output frame
         bool loop = false;
     };
     SoundHandle add(Voice v, const SoundParams& params, uint32_t rate);
     Voice* find(SoundHandle h);
+    void start_fade(SoundHandle h, float from, float direction, float seconds);
     // Stream an den Anfang setzen und das erste Fenster dekodieren.
     void start_stream(Voice& v, std::unique_ptr<WaveStream> stream);
     // Stream: Fenster so laden, dass es bei Abtastpunkt a beginnt.

@@ -70,7 +70,10 @@ public:
     void set_hold(bool hold) override { mixer_.set_hold(hold); }
     bool playing(SoundHandle h) { return mixer_.playing(h); }
     void set_volume(SoundHandle h, float volume) override { mixer_.set_volume(h, volume); }
-    void set_pan(SoundHandle h, float pan) { mixer_.set_pan(h, pan); }
+    void set_pan(SoundHandle h, float pan) override { mixer_.set_pan(h, pan); }
+    void set_frequency(SoundHandle h, int32_t hz) override { mixer_.set_frequency(h, hz); }
+    void fade_in(SoundHandle h, float seconds) override { mixer_.fade_in(h, seconds); }
+    void fade_out(SoundHandle h, float seconds) override { mixer_.fade_out(h, seconds); }
     void set_master_volume(float v) { mixer_.set_master_volume(v); }
     void set_category_volume(SoundCategory c, float v) { mixer_.set_category_volume(c, v); }
 

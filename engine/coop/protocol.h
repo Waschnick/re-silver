@@ -59,9 +59,22 @@ struct Hello {
 
 // One call of game::AudioSink.
 struct SoundEvent {
-    enum class Kind : uint8_t { Set, File, Stop, Volume, Music, StopRoom, Speech, Named };
+    enum class Kind : uint8_t {
+        Set,
+        File,
+        Stop,
+        Volume,
+        Music,
+        StopRoom,
+        Speech,
+        Named,
+        FadeIn,
+        FadeOut,
+        Frequency,
+        Pan
+    };
     Kind kind = Kind::Set;
-    int32_t handle = 0, set = 0, number = 0;  // number: volume as well
+    int32_t handle = 0, set = 0, number = 0;  // number: also volume, hundredths, Hz, pan
     bool loop = false, has_pos = false;
     Vec3 pos;
     std::string name;

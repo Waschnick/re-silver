@@ -140,6 +140,27 @@ void Mixer::set_pan(SoundHandle h, float pan) {
     if (Voice* v = find(h)) v->pan = (std::max)(-1.0f, (std::min)(1.0f, pan));
 }
 
+void Mixer::set_frequency(SoundHandle h, int32_t hz) {
+    re::LockGuard guard(lock_);
+    if (Voice* v = hz > 0 ? find(h) : nullptr) v->step = (uint64_t(hz) << 32) / rate_;
+}
+
+void Mixer::fade_in(SoundHandle h, float seconds) {
+    start_fade(h, 0.0f, 1.0f, seconds);
+}
+
+void Mixer::fade_out(SoundHandle h, float seconds) {
+    start_fade(h, 1.0f, -1.0f, seconds);
+}
+
+void Mixer::start_fade(SoundHandle h, float from, float direction, float seconds) {
+    re::LockGuard guard(lock_);
+    Voice* v = find(h);
+    if (!v) return;
+    v->fade = from;
+    v->fade_step = direction / (std::max)(1.0f, seconds * float(rate_));
+}
+
 bool Mixer::playing(SoundHandle h) {
     re::LockGuard guard(lock_);
     return h != 0 && find(h) != nullptr;
@@ -264,9 +285,13 @@ bool Mixer::mix_voice(Voice& v, size_t frames) {
         const float t = float(uint32_t(v.pos)) * scale;
         const float l = pa[0] + (pb[0] - pa[0]) * t;
         const float r = ch == 2 ? pa[1] + (pb[1] - pa[1]) * t : l;
-        mix_[i * 2] += l * gl;
-        mix_[i * 2 + 1] += r * gr;
+        mix_[i * 2] += l * gl * v.fade;
+        mix_[i * 2 + 1] += r * gr * v.fade;
         v.pos += v.step;
+        if (v.fade_step == 0.0f) continue;
+        v.fade += v.fade_step;
+        if (v.fade <= 0.0f) return false;
+        if (v.fade >= 1.0f) v.fade = 1.0f, v.fade_step = 0.0f;
     }
     return !(v.pos >= end && !v.loop && !v.next);
 }

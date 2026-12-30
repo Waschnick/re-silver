@@ -154,7 +154,7 @@ std::vector<SoundEvent> read_sounds(ByteReader& r) {
     std::vector<SoundEvent> sounds(n);
     for (SoundEvent& e : sounds) {
         const uint8_t kind = r.u8();
-        if (kind > uint8_t(SoundEvent::Kind::Named)) broken("sound");
+        if (kind > uint8_t(SoundEvent::Kind::Pan)) broken("sound");
         e.kind = SoundEvent::Kind(kind);
         e.handle = r.i32(), e.set = r.i32(), e.number = r.i32();
         e.loop = flag(r), e.has_pos = flag(r), e.pos = vector(r);
