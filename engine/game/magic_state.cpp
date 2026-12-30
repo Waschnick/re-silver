@@ -50,7 +50,7 @@ ParticleEmitter read_emitter(StateReader& in) {
     e.radius = in.f32();
     e.intensity = in.i32();
     e.seed = in.u32();
-    e.age = in.i64(), e.duration = in.i64();
+    e.age = in.ticks(), e.duration = in.ticks();
     return e;
 }
 
@@ -139,7 +139,7 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         h.orb = in.i32();
         for (int& l : h.level) l = in.i32();
         h.mp_fraction = in.f32();
-        h.ready_tick = in.i64();
+        h.ready_tick = in.ticks();
         h.last_orb = in.i32();
     }
     std::vector<Effect> effects(in.count(16));
@@ -151,7 +151,7 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         e.pos = in.vec();
         e.follow = in.i32();
         e.offset = in.vec();
-        e.start = in.i64(), e.end = in.i64();
+        e.start = in.ticks(), e.end = in.ticks();
         e.loop = in.b();
         e.table = FxTable(in.u8());
         e.script = in.i32();
@@ -162,7 +162,7 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         p.handle = in.i32(), p.caster = in.i32(), p.target = in.i32();
         p.orb = in.i32(), p.level = in.i32();
         p.pos = in.vec(), p.dest = in.vec();
-        p.start = in.i64();
+        p.start = in.ticks();
         p.look = read_look(in);
         p.model = in.str();
         p.beam = in.b();
@@ -174,12 +174,12 @@ void MagicSystem::read_state(ByteView in_view, bool apply) {
         p.orb = in.i32(), p.level = in.i32();
         p.area = in.b();
         p.point = in.vec();
-        p.fire = in.i64();
+        p.fire = in.ticks();
     }
     auto read_map = [&](std::map<int32_t, int64_t>& m) {
         for (size_t n = in.count(12); n > 0; --n) {
             const int32_t k = in.i32();
-            m[k] = in.i64();
+            m[k] = in.ticks();
         }
     };
     std::map<int32_t, int64_t> dying, slowed, enemy_ready;

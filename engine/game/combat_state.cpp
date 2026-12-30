@@ -195,7 +195,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         const uint8_t phase = in.u8();
         if (phase > uint8_t(Phase::Parry)) throw std::runtime_error("Kampf im Spielstand: unbekannte Phase");
         f.phase = Phase(phase);
-        f.phase_start = in.i64();
+        f.phase_start = in.ticks();
         f.phase_frames = in.i32();
         f.code = in.i32();
         f.kind = rules::AttackKind(in.u8());
@@ -203,11 +203,12 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         f.hit_done = in.b();
         f.reach = in.f32(), f.arc_min = in.f32(), f.arc_max = in.f32();
         f.victim = in.i32();
-        f.shield_until = in.i64();
-        f.next_think = in.i64(), f.cooldown_until = in.i64(), f.repath_at = in.i64(), f.retreat_until = in.i64();
-        f.dead_at = in.i64();
+        f.shield_until = in.ticks();
+        f.next_think = in.ticks(), f.cooldown_until = in.ticks(), f.repath_at = in.ticks(),
+        f.retreat_until = in.ticks();
+        f.dead_at = in.ticks();
         f.pending_action = in.i32(), f.pending_target = in.i32();
-        f.pending_until = in.i64();
+        f.pending_until = in.ticks();
         f.hits_taken = in.i32(), f.hits_dealt = in.i32();
         if (version >= 2) f.second_life = in.b();
         if (version >= 3) f.halted = in.b();
@@ -225,7 +226,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
     if (version >= 6) {
         d.handle = in.i32(), d.state = in.i32(), d.wait = in.i32(), d.pattern = in.i32(), d.volleys = in.i32();
         d.shots = in.i32(), d.hits = in.i32();
-        d.since = in.i64(), d.imp_at = in.i64();
+        d.since = in.ticks(), d.imp_at = in.ticks();
         d.imp_pos.x = in.f32(), d.imp_pos.y = in.f32(), d.imp_pos.z = in.f32();
         d.winged = in.b(), d.tired = in.b();
         sweep = in.i32(), sweep_wait = in.i32();
@@ -245,7 +246,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         for (Shot& s : shots) {
             s.handle = in.i32(), s.shooter = in.i32(), s.forced = in.i32(), s.item = in.i32(), s.foe = in.b();
             s.stats.level = in.i32(), s.stats.strength = in.i32(), s.stats.ranged = in.i32(), s.stats.wisdom = in.i32();
-            s.start = in.i64();
+            s.start = in.ticks();
             s.pos.x = in.f32(), s.pos.y = in.f32(), s.pos.z = in.f32();
             s.vel.x = in.f32(), s.vel.y = in.f32(), s.vel.z = in.f32();
         }
@@ -256,7 +257,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
             if (it == fighters.end()) throw std::runtime_error("Kampf im Spielstand: Sprung ohne Kämpfer");
             Fighter& f = it->second;
             f.tele_list = in.i32(), f.tele_state = in.i32(), f.tele_wait = in.i32();
-            f.tele_since = in.i64();
+            f.tele_since = in.ticks();
             f.tele_to.x = in.f32(), f.tele_to.y = in.f32(), f.tele_to.z = in.f32();
             f.tele_points.resize(in.count(12));
             for (Vec3& p : f.tele_points) p.x = in.f32(), p.y = in.f32(), p.z = in.f32();
@@ -267,9 +268,9 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         for (int32_t* v : {&r.handle, &r.state, &r.back, &r.target, &r.ammo, &r.mine_ammo, &r.reload, &r.mode, &r.speed,
                            &r.cap, &r.accel, &r.stun, &r.spot, &r.mines_made})
             *v = in.i32();
-        r.since = in.i64();
+        r.since = in.ticks();
         for (int i = 0; i < 4; ++i) {
-            r.mine_at[i] = in.i64();
+            r.mine_at[i] = in.ticks();
             r.mine_pos[i].x = in.f32(), r.mine_pos[i].y = in.f32(), r.mine_pos[i].z = in.f32();
         }
         r.unreachable = in.b(), r.shot = in.b(), r.flinched = in.b();
@@ -281,7 +282,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         for (size_t n = in.count(12); n > 0; --n) {
             const auto it = fighters.find(in.i32());
             if (it == fighters.end()) throw std::runtime_error("Kampf im Spielstand: Eis ohne Kämpfer");
-            it->second.frozen_until = in.i64();
+            it->second.frozen_until = in.ticks();
         }
     }
     ApocRun apoc;
@@ -289,9 +290,9 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         for (int32_t* v :
              {&apoc.handle, &apoc.state, &apoc.sub, &apoc.next, &apoc.count, &apoc.index, &apoc.set, &apoc.hole})
             *v = in.i32();
-        apoc.since = in.i64();
+        apoc.since = in.ticks();
         for (int i = 0; i < 4; ++i) {
-            apoc.blast_at[i] = in.i64();
+            apoc.blast_at[i] = in.ticks();
             apoc.blast_pos[i].x = in.f32(), apoc.blast_pos[i].y = in.f32(), apoc.blast_pos[i].z = in.f32();
         }
         apoc.goal.x = in.f32(), apoc.goal.y = in.f32(), apoc.goal.z = in.f32();
@@ -308,7 +309,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
         for (int32_t* v : {&plague.handle, &plague.state, &plague.wave, &plague.generator, &plague.count,
                            &plague.lists[0], &plague.lists[1], &plague.lists[2]})
             *v = in.i32();
-        plague.since = in.i64();
+        plague.since = in.ticks();
         plague.points.resize(in.count(12));
         for (Vec3& v : plague.points) v.x = in.f32(), v.y = in.f32(), v.z = in.f32();
         if (plague.wave < 0 || plague.wave > 4 || plague.count < 0 || plague.count > 64)
@@ -316,17 +317,17 @@ void CombatSystem::read_state(ByteView view, bool apply) {
     }
     if (version >= 14) {
         shaman.handle = in.i32(), shaman.state = in.i32(), shaman.corpse = in.i32();
-        shaman.since = in.i64();
+        shaman.since = in.ticks();
     }
     if (version >= 15) {
         for (int32_t* v : {&tarra.handle, &tarra.state, &tarra.next, &tarra.hp_start, &tarra.casts}) *v = in.i32();
-        tarra.since = in.i64();
+        tarra.since = in.ticks();
     }
     if (version >= 16) {
         for (int32_t* v : {&firel.handle, &firel.state, &firel.hole, &firel.sprite, &firel.phase, &firel.spawns,
                            &firel.made, &firel.timer, &firel.flinched})
             *v = in.i32();
-        firel.since = in.i64(), firel.landing = in.i64();
+        firel.since = in.ticks(), firel.landing = in.ticks();
         firel.target.x = in.f32(), firel.target.y = in.f32(), firel.target.z = in.f32();
         for (std::vector<Vec3>* list : {&firel.holes, &firel.spots}) {
             list->resize(in.count(12));
@@ -357,7 +358,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
             const auto it = fighters.find(in.i32());
             if (it == fighters.end()) throw std::runtime_error("Kampf im Spielstand: Parade ohne Kämpfer");
             Fighter& f = it->second;
-            f.contact_frame = in.i32(), f.parry_at = in.i64(), f.step_slot = in.i32(), f.evading = in.b();
+            f.contact_frame = in.i32(), f.parry_at = in.ticks(), f.step_slot = in.i32(), f.evading = in.b();
             f.rolled.resize(in.count(4));
             for (int32_t& h : f.rolled) h = in.i32();
             if (version >= 20) f.asked = in.b(), f.guard = in.b();
@@ -386,8 +387,8 @@ void CombatSystem::read_state(ByteView view, bool apply) {
             const uint8_t state = in.u8();
             if (state > Circling::Step) throw std::runtime_error("Kampf im Spielstand: unknown state on the ring");
             c.state = Circling::State(state);
-            c.since = in.i64(), c.check_at = in.i64(), c.push_wait = in.i32(), c.limit = in.i32();
-            c.limit_until = in.i64();
+            c.since = in.ticks(), c.check_at = in.ticks(), c.push_wait = in.i32(), c.limit = in.i32();
+            c.limit_until = in.ticks();
         }
     }
     if (in.remaining() != 0) throw std::runtime_error("Kampf im Spielstand: Daten hinter dem Zustand");

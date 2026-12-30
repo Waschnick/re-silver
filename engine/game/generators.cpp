@@ -589,7 +589,7 @@ void Generators::read_state(ByteView in, bool apply, bool with_loot) {
     if (n < 0 || n > 1024) throw std::runtime_error("Spielstand: Generatoren unlesbar");
     for (int32_t k = 0; k < n; ++k) {
         Gen g;
-        g.wandering = r.i32() != 0, g.id = r.i32(), g.state = r.i32(), g.start_tick = r.i64();
+        g.wandering = r.i32() != 0, g.id = r.i32(), g.state = r.i32(), g.start_tick = r.ticks();
         g.where = r.i32(), g.doors = read_ints(r);
         const int32_t np = r.i32();
         if (np < 0 || np > 64) throw std::runtime_error("Spielstand: Generatoren unlesbar");

@@ -57,6 +57,12 @@ public:
     uint32_t u32() { return read<uint32_t>(); }
     int64_t i64() { return read<int64_t>(); }
     uint64_t u64() { return read<uint64_t>(); }
+    // A moment or a number of ticks. Far outside of any game, sums and products of it no longer fit into 64 bits.
+    int64_t ticks() {
+        const int64_t v = i64();
+        if (v < -kMaxTicks || v > kMaxTicks) fail("Zeitpunkt unplausibel");
+        return v;
+    }
     float f32() { return read<float>(); }
     double f64() { return read<double>(); }
     Vec3 vec() {
@@ -98,6 +104,7 @@ public:
 
 private:
     static constexpr uint32_t kCap = 1u << 20;
+    static constexpr int64_t kMaxTicks = int64_t(1) << 33;  // nine years of play, a script may wait 2^31 ticks
 
     template <typename T>
     T read() {
