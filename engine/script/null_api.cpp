@@ -78,7 +78,6 @@ int32_t NullApi::result_for(uint32_t function, const int32_t* a, size_t n) {
         case 162:  // play_loaded_sound
         case 164:  // run_enemy_generator
         case 165:  // run_wandering_generator
-        case 172:  // fn_172 (Kennung aus einer Figurnummer)
         case 183:  // load_anim
         case 200:  // play_bgm
         case 236:  // fn_236 (vermutet: Ton wie play_loaded_sound)

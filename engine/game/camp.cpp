@@ -38,6 +38,14 @@ void Camp::send(int door) {
     leaving_.clear();
 }
 
+bool Camp::left_behind(int32_t handle_id) const {
+    for (int32_t h : leaving_) {
+        const Actor* a = s_.actor(h);
+        if (a && !a->gone && a->handle_id >> 16 == handle_id >> 16) return true;
+    }
+    return false;
+}
+
 void Camp::populate() {
     const GameDatabase* db = s_.characters().database();
     if (!db || !s_.room_ || s_.room_->name != kRoom) return;

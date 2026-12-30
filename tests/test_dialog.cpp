@@ -19,6 +19,7 @@
 #include "game/dialog_codes.h"
 #include "game/dialog_runner.h"
 #include "game/dialog_speaker.h"
+#include "game/game_api_impl.h"
 #include "game/game_session.h"
 #include "game/input.h"
 #include "game/savegame.h"
@@ -518,6 +519,60 @@ SILVER_TEST_DATA(dialog_companions_return_to_camp) {
     s.debug_goto("haven/h_camptp", 4);
     s.tick();
     check(waiting().size() == 1 && waiting()[0]->hero, "im Lager steht keine zweite Sekune");
+}
+
+// verdante/vivhouse after the choice: the script asks 172 who was left out and lets that one speak (V_VIVNO: Vivienne
+// has to stay, V_VIVYES: she comes along, L_HERO: somebody else has to stay). 258 then sends them to the camp.
+SILVER_TEST_DATA(dialog_companions_left_out) {
+    const GameData data(game_dir);
+    constexpr int32_t kVivienne = 196608, kSekune = 786432;
+    struct Case {
+        const char* what;
+        std::vector<int32_t> pick;
+        bool answer, second;  // expected: V_VIVYES, L_HERO
+    };
+    const Case cases[] = {{"both come along", {kVivienne, kSekune}, true, false},
+                          {"only Vivienne", {kVivienne}, true, true},
+                          {"only Sekune", {kSekune}, false, false}};
+    for (const Case& c : cases) {
+        RecordDialog rec;
+        GameSession::Sinks sinks;
+        sinks.dialog = &rec;
+        GameSession s(data, sinks);
+        s.start_in("verdante/vivhouse");
+        s.add_hero("hsekune");
+        s.debug_goto("verdante/vivhouse", 2);
+        GameApiImpl api(s);
+        const std::string what = std::string(c.what) + ": ";
+        bool chose = false;
+        for (int i = 0; i < 4000 && !(chose && s.handled_counts().count(258)); ++i) {
+            if (s.dialog().phase() == DialogPhase::ChooseHeroes) {
+                check(!api.fn_172(kVivienne) && !api.fn_172(kSekune), what + "nobody before the choice");
+                std::vector<int32_t> pick;
+                for (const int32_t h : s.dialog().hero_candidates())
+                    if (std::count(c.pick.begin(), c.pick.end(), s.actor(h)->handle_id)) pick.push_back(h);
+                check(pick.size() == c.pick.size(), what + "they stand to choose");
+                s.submit(Command::dialog_heroes(pick));
+                s.tick();
+                chose = true;
+                for (const int32_t h : {kVivienne, kSekune})
+                    check((api.fn_172(h) != 0) == !std::count(c.pick.begin(), c.pick.end(), h),
+                          what + (h == kVivienne ? "Vivienne" : "Sekune") + (api.fn_172(h) ? " left out" : " chosen"));
+                check(!api.fn_172(131072), what + "Chiaro is not here");
+                continue;
+            }
+            if (s.dialog().active() && i % 4 == 0) s.submit(Command::simple(Command::Kind::DialogNext));
+            s.tick();
+        }
+        const auto started = [&](const std::string& e) {
+            return std::any_of(rec.log.begin(), rec.log.end(),
+                               [&](const std::string& l) { return l.find("start " + e + ":") == 0; });
+        };
+        check(chose && s.handled_counts().count(258) != 0, what + "the script sends the others away");
+        check(started("V_VIVYES") == c.answer && started("V_VIVNO") == !c.answer, what + "Vivienne answers to that");
+        check(started("L_HERO") == c.second, what + (c.second ? "Sekune speaks too" : "nobody else speaks"));
+        check(!api.fn_172(kVivienne) && !api.fn_172(kSekune), what + "nobody waits after 258");
+    }
 }
 
 // rain/rayalley: Klick auf den alten Dorfbewohner (noldvill), Dialog DVDVOM endet mit der Frage ?VOMBUY. Antwort

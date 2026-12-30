@@ -138,7 +138,7 @@ Dazu: Vorspiel dockside nach davhouse (`story_prologue`), Zaubererturm rain/wizt
 - Wer dockside SCRIPT_20 (Überfahrt nach Deadgate für 300 Gold) startet; 193 Argument 4; Merker 2 und 16 von 113; ob 11 die Karte öffnet oder nur freischaltet; ob die Karte den Gegenstand 107 im Rucksack verlangt.
 - Klick oder Betreten der Klickfläche (heute Klick); weitere Arten als 18 (19 bis 21 werden verglichen, kommen in den Räumen aber nicht vor).
 - Steuerwort der Raumanimationen: Bedeutung von Wort 2 des Satzes und des dritten Arguments.
-- Chronist und Speichern nur beim Chronisten (Ablauf), Händler, Zählfunktionen der Handlung (Gold 134/272, Gefährten 172) sind nicht Teil dieses Bausteins.
+- Chronist und Speichern nur beim Chronisten (Ablauf), Händler, Zählfunktionen der Handlung (Gold 134/272) sind nicht Teil dieses Bausteins.
 
 ## Bildbelege
 
