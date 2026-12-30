@@ -38,7 +38,7 @@ void write_scene(StateWriter& w, const SceneChange& c) {
 
 SceneChange read_scene(StateReader& r) {
     SceneChange c;
-    c.room = r.str();
+    c.room = r.file_name();
     c.has_pos = r.b();
     c.pos.x = float(r.i32()), c.pos.y = float(r.i32()), c.pos.z = float(r.i32());
     c.arrival = r.i32(), c.entry_door = r.i32();
