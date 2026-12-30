@@ -25,7 +25,7 @@ Stand 02.12.2026, geprüft an der GOG-Fassung 1.23 deutsch (Build 22789). Meilen
 | `.smk` | 362 | 6 Zwischensequenzen unter `intro/` (boat2, boxrlo, eroom3, outroa, silver2, spindown), 356 Raumanimationen in den Raumordnern `levels/<gebiet>/<raum>/` |
 | `.avi` | 4 | `intro/`: intro (190 MB), info, out2, outcomp |
 
-`.smg` neben jeder SMK ist ein Zusatz der GOG-Fassung und wird nicht benutzt. Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
+`.smg` neben 359 der 362 SMK ist ein Zusatz der GOG-Fassung und wird nicht benutzt. Die `.ogv` neben den AVI, ebenfalls von GOG, liefern das Bild der AVI-Filme (Abschnitt "Theora der GOG-Fassung").
 
 ## Smacker
 
