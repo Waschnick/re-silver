@@ -24,7 +24,7 @@ constexpr DWORD WS_POPUP = 0x80000000;
 using HWND = void*;
 
 // Virtual-Key-Codes wie unter Windows: das Spiel indiziert gehaltene Tasten damit (Buchstaben und Ziffern sind ihre
-// ASCII-Großbuchstaben). Die Werte kommen aus re/vk.h, anvil bildet die SDL-Tasten darauf ab (re::sdl::vk_from_key).
+// ASCII-Großbuchstaben). Die Werte kommen aus re/vk.h, engine/platform/keys_sdl.h bildet die SDL-Tasten darauf ab.
 enum : int {
     VK_BACK = re::kVkBack,
     VK_TAB = re::kVkTab,
@@ -67,7 +67,8 @@ enum : int {
     VK_OEM_5 = re::kVkOem5,
     VK_OEM_6 = re::kVkOem6,
     VK_OEM_7 = re::kVkOem7,
-    // As in windows.h. anvil does not map the numeric keypad yet, so SDL never sends them.
+    // As in windows.h. The anvil in use does not have them, engine/platform/keys_sdl.cpp maps them.
+    VK_PAUSE = 0x13,
     VK_NUMPAD0 = 0x60,
     VK_DECIMAL = 0x6E,
 };

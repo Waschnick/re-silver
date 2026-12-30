@@ -25,7 +25,12 @@ void show_error_box(const char* title, const char* text) {
 }
 
 Window::Window(const std::string& title, int client_width, int client_height, const RECT* tile)
-    : win_(new re::sdl::Window(title, client_width, client_height, tile, kBackgroundEnv)) {}
+    : win_(new re::sdl::Window(title, client_width, client_height, tile, kBackgroundEnv)) {
+    win_->set_event_hook([this](const void* event) {
+        held_.handle(event);
+        return false;  // the window sees it too
+    });
+}
 
 Window::~Window() = default;
 

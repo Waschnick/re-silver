@@ -19,7 +19,7 @@ Spielordner: GOG-Fassung 1.23 deutsch, der Ordner mit `silver/`, `fixed.pal` und
 | Teil | Windows | macOS |
 |---|---|---|
 | Fenster, Eingabe, Bildausgabe | `engine/platform/window.cpp` (Win32, GDI) | `engine/platform/window_sdl.cpp`, dünner Adapter auf `re::sdl::Window` (anvil::sdl: SDL2, Textur, nearest) |
-| Tastencodes | Virtual-Keys | `os.h` nimmt die Werte aus `re/vk.h` (anvil), `re::sdl::vk_from_key` bildet SDL-Tasten darauf ab |
+| Tastencodes | Virtual-Keys | `os.h` nimmt die Werte aus `re/vk.h` (anvil), `engine/platform/keys_sdl.h` bildet SDL-Tasten darauf ab: über `re::sdl::vk_from_key`, dazu Ziffernblock, Pause und nach der Lage Tasten, deren Zeichen dort fehlt (Umlaute, Kyrillisch, französische Ziffernreihe). Tests `keys_sdl_*` |
 | Ton | `audio_device_dsound.cpp` | `audio_device_sdl.cpp`, dünner Adapter auf `re::sdl::AudioOutput` (anvil::sdl, Callback zieht aus dem Mischer) |
 | Dateisystem | `core/file_win32.cpp` | `core/file_posix.cpp` |
 | Zeit, Kommandozeile | `platform/clock.cpp`, `platform/args.cpp` | dieselben Dateien, `std::chrono` bzw. `main(argc, argv)` |
