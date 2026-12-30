@@ -20,6 +20,14 @@ The first configure loads anvil (shared code, fixed tag in `CMakeLists.txt`), li
 
 Game folder: the files of your own installation (the GOG release, installed on Windows or unpacked), the folder with `silver/`, `fixed.pal` and `options.pal`. Upper and lower case of the file names does not matter. The game is called `re-silver` there, because the data has a folder `silver`. Without `SILVER_GAME_DIR` the script takes `game_dir` of `.local/machine.json`, else `~/Games/silver`.
 
+## Package for other computers
+
+`sh tools/build-package.sh <version>` links SDL2 2.32.10 into the programs and packs game, launcher, LICENSE and NOTICE into `.local/package/re-silver-<version>-linux-<processor>.tar.gz`. It fails if a program needs more than the C library. X11, Wayland and the sound systems are loaded at run time, but only those whose development packages were there during the build, so install them all. The program runs with the glibc of the build computer or a newer one: build in Ubuntu 22.04 (glibc 2.35).
+
+```
+sudo apt-get install -y cmake make clang git libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxrandr-dev libxss-dev libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libdrm-dev libgbm-dev libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev
+```
+
 ## Launcher
 
 `re-silver-launcher` is the launcher of Windows and macOS with the same pages and files ([launcher.md](launcher.md)). It takes the game data beside itself, checks the version and starts `re-silver` from its own folder with the chosen settings. The screen sizes under Resolution come from SDL. Output and Scaling on the Picture page are greyed, they are for the Windows outputs. Browse opens the folder dialog of `zenity` or `kdialog`; without either, type the folder.
@@ -34,4 +42,4 @@ Not tried: a real Linux desktop (window, mouse, keyboard, fullscreen), a graphic
 
 ## Open
 
-- No download, no package, no entry in the menu of the desktop.
+- No download, no entry in the menu of the desktop.

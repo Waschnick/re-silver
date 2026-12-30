@@ -36,8 +36,12 @@ include(cmake/ReCheck.cmake)  # nach den eigenen Einstellungen: ASan- und Leck-B
 include(FetchContent)
 FetchContent_Declare(anvil GIT_REPOSITORY https://github.com/maluramichael/anvil.git GIT_TAG v0.16.0)
 set(ANVIL_BUILD_TESTS OFF)
+option(SILVER_STATIC_SDL "macOS and Linux: build SDL2 and link it statically (cmake/StaticSdl.cmake)" OFF)
 if(NOT WIN32)
   set(ANVIL_SDL ON)
+  if(SILVER_STATIC_SDL)
+    include(cmake/StaticSdl.cmake)
+  endif()
 endif()
 FetchContent_MakeAvailable(anvil)
 
