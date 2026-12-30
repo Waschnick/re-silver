@@ -13,6 +13,7 @@ namespace silver {
 // -shell (Vorgabe, solange keine Ansicht verlangt ist, platform/start_mode.h): Spielablauf mit Menüs. -game
 // (Entwicklerstart): sofort im Spiel, ohne Menüs und silver.ini, Esc beendet; ohne Raum ein neues Spiel.
 //   -skipintro (-no-intro) | -playintro   Startfilme, überstimmt silver.ini
+//   -mods <folder>                        instead of mods/ beside the program
 //   -saves <ordner>  -ini <datei>  -mute  -scale n  -controls classic|modern  -combat-bot
 //   -autopilot                            Filme, Dialoge, Fragen, Gefährtenwahl durchklicken (keine Rätsel)
 //   -autopilot-seed n                     Startwert des Zufalls (Vorgabe 1), für -autopilot und -showcase

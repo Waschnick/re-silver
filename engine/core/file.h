@@ -26,6 +26,8 @@ std::string exe_directory();
 
 // Legt einen Ordner an (eine Ebene). true auch, wenn es ihn schon gibt.
 bool make_directory(const std::string& path);
+// Creates the folder a file is going to lie in, with all folders above it.
+void make_parent_directories(const std::string& file);
 // Löscht eine Datei bzw. einen leeren Ordner. false, wenn es sie nicht gibt oder es nicht ging.
 bool remove_file(const std::string& path);
 bool remove_directory(const std::string& path);

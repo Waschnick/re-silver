@@ -467,6 +467,7 @@ Settings load_settings(const std::string& path, std::vector<std::string>* warnin
 
 void save_settings(const std::string& path, const Settings& s) {
     const std::string t = format_settings(s);
+    make_parent_directories(path);
     write_file(path, std::vector<uint8_t>(t.begin(), t.end()));
 }
 

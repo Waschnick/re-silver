@@ -29,6 +29,7 @@
 #include "platform/window.h"
 #include "re/mem_limit.h"
 #include "re/video_recorder.h"
+#include "start_options.h"
 #include "ui/showcase_banner.h"
 #include "ui/ui_assets.h"
 
@@ -62,7 +63,7 @@ struct Options {
 RECT parse_tile(const std::string& v) {
     int x = 0, y = 0, w = 0, h = 0;
     if (std::sscanf(v.c_str(), "%d,%d,%d,%d", &x, &y, &w, &h) != 4 || w < 1 || h < 1)
-        throw std::runtime_error("-showcase-window braucht x,y,breite,höhe: " + v);
+        throw BadOption("-showcase-window braucht x,y,breite,höhe: " + v);
     return {x, y, x + w, y + h};
 }
 
@@ -92,10 +93,10 @@ Options parse_options() {
     for (int i = 1; i < process_argc(); ++i) {
         const std::string a = process_argv()[i];
         auto next = [&]() -> std::string {
-            if (i + 1 >= process_argc()) throw std::runtime_error("Wert fehlt nach " + a);
+            if (i + 1 >= process_argc()) throw BadOption("Wert fehlt nach " + a);
             return process_argv()[++i];
         };
-        if (a == "-showcase" || a == "-background")
+        if (a == "-showcase" || skip_start_option(a, next))
             continue;
         else if (a == "-showcase-window") {
             o.tile = parse_tile(next());
@@ -121,7 +122,7 @@ Options parse_options() {
         else if (a == "-quit")
             o.quit_after = std::atof(next().c_str());
         else
-            throw std::runtime_error("unbekannte Option für das Schaufenster: " + a);
+            throw BadOption("unbekannte Option für das Schaufenster: " + a);
     }
     if (o.data.empty()) o.data = exe_directory();
     // Installiert oder entpackt (re-silver.exe): im eigenen Ordner. Sonst wie die Tests: .local/playthrough neben
@@ -185,7 +186,6 @@ bool showcase_requested() {
 int run_showcase() {
     re::limit_memory("SILVER_TEST_MEM_MB");  // Speichergrenze wie bei Tests (re-playbook Abschnitt 31)
     Options opt = parse_options();
-    log_open(path_join(exe_directory(), "silver.log"));
     const GameData data(opt.data);
     log_line("silver.exe Schaufenster, Daten: %s, Tempo %d", data.root().c_str(), opt.speed);
     // Der Durchspiel-Lauf zeigt das Spiel ohne Mods (die Takte sind die des Tests); das Log nennt, was sonst aktiv

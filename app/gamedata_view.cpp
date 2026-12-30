@@ -23,6 +23,7 @@
 #include "gfx/surface.h"
 #include "model_view.h"
 #include "platform/window.h"
+#include "start_options.h"
 #include "ui/ui_assets.h"
 #include "view_loop.h"
 
@@ -43,7 +44,7 @@ Options parse() {
     for (int i = 1; i < process_argc(); ++i) {
         std::string a = process_argv()[i];
         auto next = [&]() -> std::string {
-            if (i + 1 >= process_argc()) throw std::runtime_error("Wert fehlt nach " + a);
+            if (i + 1 >= process_argc()) throw BadOption("Wert fehlt nach " + a);
             return process_argv()[++i];
         };
         if (a == "-data")
@@ -58,10 +59,10 @@ Options parse() {
             o.sheet_page = std::max(0, std::atoi(next().c_str()));
         else if (parse_view_shot(a, next, o.out))
             continue;
-        else if (a == "-background")
-            continue;  // wirkt über SILVER_BACKGROUND (app/main.cpp)
+        else if (skip_start_option(a, next))
+            continue;
         else
-            throw std::runtime_error("unbekannte Option " + a);
+            throw BadOption("unbekannte Option " + a);
     }
     if (o.data.empty()) o.data = exe_directory();
     if (o.anim_seconds < 0.1) o.anim_seconds = 0.1;
@@ -334,7 +335,6 @@ bool gamedata_view_requested() {
 
 int run_gamedata_view() {
     Options opt = parse();
-    log_open(path_join(exe_directory(), "silver.log"));
     GameData data(opt.data);
     const uint32_t t0 = tick_ms();
     GameDatabase db = load_game_database(data);

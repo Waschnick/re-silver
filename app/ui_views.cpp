@@ -19,6 +19,7 @@
 #include "core/log.h"
 #include "gfx/surface.h"
 #include "platform/window.h"
+#include "start_options.h"
 #include "ui/cursor.h"
 #include "ui/dialog_box.h"
 #include "ui/hud.h"
@@ -49,7 +50,7 @@ ViewOptions parse_view_options() {
     for (int i = 1; i < process_argc(); ++i) {
         std::string a = process_argv()[i];
         auto next = [&]() -> std::string {
-            if (i + 1 >= process_argc()) throw std::runtime_error("Wert fehlt nach " + a);
+            if (i + 1 >= process_argc()) throw BadOption("Wert fehlt nach " + a);
             return process_argv()[++i];
         };
         if (a == "-data")
@@ -74,10 +75,10 @@ ViewOptions parse_view_options() {
             continue;
         else if (a == "-mouse")
             std::sscanf(next().c_str(), "%d,%d", &o.mouse_x, &o.mouse_y);
-        else if (a == "-background")
-            continue;  // wirkt über SILVER_BACKGROUND (app/main.cpp)
+        else if (skip_start_option(a, next))
+            continue;
         else
-            throw std::runtime_error("unbekannte Option " + a);
+            throw BadOption("unbekannte Option " + a);
     }
     if (o.data.empty()) o.data = exe_directory();
     return o;
@@ -288,7 +289,6 @@ bool ui_view_requested() {
 
 int run_ui_view() {
     ViewOptions opt = parse_view_options();
-    log_open(path_join(exe_directory(), "silver.log"));
     Session ss(opt);
     const UiAssets& assets = ss.assets;
     log_line("silver.exe Oberfläche (%s), Daten: %s", opt.view.c_str(), ss.data.root().c_str());
