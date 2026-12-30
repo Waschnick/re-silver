@@ -37,6 +37,7 @@ Rooms | All rooms reachable | story_reach,world_graph_reachability
 Rooms | Room variants | story_variants
 Rooms | World map | story_map,ui_map_locations
 Rooms | Doors with keys | items_key_opens_exit
+Rooms | Room for another figure (140) | game_figures_after_room_check,game_room_for_figures
 
 Figures | Figures with stand, walk and run | game_characters,game_walk,model_anim_feet_apart
 Figures | Walking speed of the original (30 ticks) | game_speed_per_second

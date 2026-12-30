@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <set>
 #include <string>
 
 #include "assets/game_data.h"
@@ -103,6 +104,61 @@ SILVER_TEST_DATA(game_gate_lightning) {
     for (const Effect& e : s.magic().effects())
         if (e.kind == Effect::Kind::Emitter && e.emitter.name == "BOLT") ++bolts;
     check(bolts >= 1, "Blitz als Effekt");
+}
+
+// 140 asks whether there is room for another figure (Mac program 0xf54e9). These room scripts create
+// their chests and enemies only after a yes. The word of the script starts the step that a player reaches by playing.
+SILVER_TEST_DATA(game_figures_after_room_check) {
+    GameData data(game_dir);
+    struct Case {
+        const char* room;
+        uint32_t word;
+        int32_t step;
+        std::map<std::string, int> expected;
+    };
+    const Case cases[] = {
+        {"haven/fountain", 203, 3, {{"btreasure", 2}, {"fcyclops", 2}}},
+        {"chains/bigroom1", 248, 3, {{"btreasure", 2}, {"bmimic", 1}}},
+        {"winter/gardensa", 116, 1, {{"fwamper", 1}}},
+    };
+    for (const Case& c : cases) {
+        GameSession s(data);
+        s.start_in(c.room);
+        s.debug_set_script_var(c.word, c.step);
+        std::map<std::string, std::set<int32_t>> seen;
+        for (int i = 0; i < 300; ++i) {
+            s.tick();
+            for (const auto& kv : s.actors()) seen[lower_ascii(kv.second.id)].insert(kv.first);
+        }
+        for (const auto& e : c.expected)
+            check(int(seen[e.first].size()) == e.second,
+                  std::string(c.room) + ": " + e.first + fmt(" %.0f of %.0f", double(seen[e.first].size()), e.second));
+        check(s.unhandled_counts().count(140) == 0, std::string(c.room) + ": 140 is handled");
+    }
+}
+
+// 14 slots for the figures of a room: small ones take one, a cyclops two (word 2 of handle_names_p).
+SILVER_TEST_DATA(game_room_for_figures) {
+    GameData data(game_dir);
+    GameSession s(data);
+    s.start_in("verdante/davhouse");
+    GameApiImpl api(s);
+    const GameDatabase* db = s.characters().database();
+    if (!db) return check(false, "game tables");
+    constexpr int32_t kTreasure = 1507328, kCyclops = 7602176;
+    check(db->slots_of(kTreasure) == 1 && db->slots_of(kCyclops) == 2, "a chest takes one slot, a cyclops two");
+    check(db->slots_of(0) == 1 && db->slots_of(-1) == 1 && db->slots_of(0x7fff0000) == 1, "unknown kinds take one");
+    int used = 0;
+    for (const auto& kv : s.actors()) used += db->slots_of(kv.second.handle_id);
+    check(used < 12 && api.fn_140(kTreasure) == 1 && api.fn_140(kCyclops) == 1, fmt("%.0f slots taken, room", used));
+    const Vec3 at = s.primary_actor()->position;
+    for (; used < 13; ++used) s.combat()->spawn_enemy(136, 0, at, 0);
+    check(api.fn_140(kTreasure) == 1, "13 slots taken: room for a chest");
+    check(api.fn_140(kCyclops) == 0, "13 slots taken: no room for a cyclops");
+    const int32_t last = s.combat()->spawn_enemy(136, 0, at, 0);
+    check(api.fn_140(kTreasure) == 0, "14 slots taken: no room");
+    s.actor_mut(last)->gone = true;
+    check(api.fn_140(kTreasure) == 1, "a figure that left makes room");
 }
 
 // winter/turt Ausgang 1 führt in den Raum winter/inturt, den es nicht gibt (Karte 3501): David bleibt im Raum, dessen
