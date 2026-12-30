@@ -339,7 +339,7 @@ void ShowcaseRun::record(const std::vector<std::string>& lines) {
         for (int x = 2 * box.x; x < 2 * box.right(); ++x)
             video_.pixels()[size_t(y) * kVideoW + x] = banner_.pixels()[size_t(y / 2) * 960 + x / 2];
     sound_.resize(recorder_.samples_due() * 2);
-    device_->mixer().render(sound_.data(), sound_.size() / 2);
+    device_->render(sound_.data(), sound_.size() / 2);
     device_->mixer().next_frame();
     if (!recorder_.frame(video_.pixels(), size_t(kVideoW) * kVideoH * 4, sound_.data()))
         throw std::runtime_error("Aufnahme: " + recorder_.error());
@@ -349,7 +349,7 @@ void ShowcaseRun::record(const std::vector<std::string>& lines) {
 // auslässt, bleibt der Mischer stehen: er zählt in Videozeit, Tonhöhe und Länge bleiben (re-playbook 42).
 void ShowcaseRun::drop_sound() {
     sound_.resize(recorder_.samples_due() * 2);
-    device_->mixer().render(sound_.data(), sound_.size() / 2);
+    device_->render(sound_.data(), sound_.size() / 2);
 }
 
 void ShowcaseRun::show(const std::vector<std::string>& lines) {

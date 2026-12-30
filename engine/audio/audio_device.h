@@ -9,6 +9,7 @@
 #include <memory>
 #include <string>
 
+#include "audio/fades.h"
 #include "audio/sound_category.h"
 #include "audio/sound_output.h"
 #include "re/audio_output.h"
@@ -50,16 +51,23 @@ public:
 
     void stop(re::SoundHandle h) override { mixer_.stop(h); }
     void stop_all() override { mixer_.stop_all(); }
-    void set_hold(bool hold) override { mixer_.set_hold(hold); }
+    void set_hold(bool hold) override { fades_.set_hold(hold); }
     bool playing(re::SoundHandle h) { return mixer_.playing(h); }
-    void set_volume(re::SoundHandle h, float volume) override { mixer_.set_volume(h, volume); }
-    void set_pan(re::SoundHandle h, float pan) { mixer_.set_pan(h, pan); }
+    void set_volume(re::SoundHandle h, float volume) override { fades_.set_volume(h, volume); }
+    void set_pan(re::SoundHandle h, float pan) override { mixer_.set_pan(h, pan); }
+    // Without effect so far: the mixer of anvil can change the speed of a running sound (re::Mixer::set_speed) only in
+    // the version after 0.56.0.
+    void set_frequency(re::SoundHandle /*h*/, int32_t /*hz*/) override {}
+    void fade_in(re::SoundHandle h, float seconds) override { fades_.fade_in(h, seconds); }
+    void fade_out(re::SoundHandle h, float seconds) override { fades_.fade_out(h, seconds); }
     void set_master_volume(float v) { mixer_.set_master_volume(v); }
     void set_category_volume(int category, float v) { mixer_.set_category_volume(category, v); }
 
     // Dekodierte WAV aus dem Zwischenspeicher (einmal je Pfad), nullptr wenn sie fehlt.
     std::shared_ptr<const re::SoundClip> clip(const std::string& rel_path);
     re::Mixer& mixer() { return mixer_; }
+    // What the output plays next: mixer().render() with the fades.
+    void render(int16_t* stereo_out, size_t frames) { fades_.render(stereo_out, frames); }
 
     // Wie weit das Gemischte dem Hörbaren ungefähr voraus ist (Vorlauf des Ringpuffers), 0 ohne Ausgabe. Für die
     // Filmuhr (engine/video/video_audio.h): gespielt ist, was der Mischer verarbeitet hat, minus diesen Vorlauf.
@@ -67,9 +75,11 @@ public:
 
 private:
     void report_once(const std::string& key, const char* what);
+    re::SoundHandle started(re::SoundHandle h, const re::SoundParams& params);
 
     const GameData& data_;
     re::Mixer mixer_;
+    Fades fades_{mixer_};
     re::Lock cache_lock_;
     std::map<std::string, std::shared_ptr<const re::SoundClip>> cache_;  // nullptr = fehlt (schon gemeldet)
     std::map<std::string, bool> reported_;

@@ -33,12 +33,17 @@ public:
     void play_sound(int32_t handle, int32_t set, int32_t number, bool loop, bool has_pos, const Vec3& pos) override;
     void stop_sound(int32_t handle) override;
     void set_volume(int32_t handle, int32_t volume) override;
+    void fade_in(int32_t handle, int32_t hundredths) override;
+    void fade_out(int32_t handle, int32_t hundredths) override;
+    void set_frequency(int32_t handle, int32_t hz) override;
+    void set_pan(int32_t handle, int32_t pan) override;
     void play_music(const std::string& name) override;
     void play_speech(int32_t handle, const std::string& path) override;
     void stop_room_sounds() override;
     void play_named(const std::string& name, bool has_pos, const Vec3& pos) override;
 
 private:
+    re::SoundHandle voice(int32_t handle) const;  // 0: none
     void start(int32_t handle, const std::string& path, const re::SoundParams& p);
     void start_entry(int32_t handle, int32_t set, int32_t number, bool loop);
 

@@ -14,6 +14,12 @@ SoundEvent event(Kind kind, int32_t handle, const std::string& name = {}) {
     e.name = name;
     return e;
 }
+
+SoundEvent change(Kind kind, int32_t handle, int32_t number) {
+    SoundEvent e = event(kind, handle);
+    e.number = number;
+    return e;
+}
 }  // namespace
 
 void SoundTap::record(bool on) {
@@ -46,9 +52,23 @@ void SoundTap::stop_sound(int32_t handle) {
 }
 
 void SoundTap::set_volume(int32_t handle, int32_t volume) {
-    SoundEvent e = event(Kind::Volume, handle);
-    e.number = volume;
-    put(std::move(e));
+    put(change(Kind::Volume, handle, volume));
+}
+
+void SoundTap::fade_in(int32_t handle, int32_t hundredths) {
+    put(change(Kind::FadeIn, handle, hundredths));
+}
+
+void SoundTap::fade_out(int32_t handle, int32_t hundredths) {
+    put(change(Kind::FadeOut, handle, hundredths));
+}
+
+void SoundTap::set_frequency(int32_t handle, int32_t hz) {
+    put(change(Kind::Frequency, handle, hz));
+}
+
+void SoundTap::set_pan(int32_t handle, int32_t pan) {
+    put(change(Kind::Pan, handle, pan));
 }
 
 void SoundTap::play_music(const std::string& name) {
@@ -95,6 +115,18 @@ void play_event(game::AudioSink& out, const SoundEvent& e) {
             break;
         case Kind::Named:
             out.play_named(e.name, e.has_pos, e.pos);
+            break;
+        case Kind::FadeIn:
+            out.fade_in(e.handle, e.number);
+            break;
+        case Kind::FadeOut:
+            out.fade_out(e.handle, e.number);
+            break;
+        case Kind::Frequency:
+            out.set_frequency(e.handle, e.number);
+            break;
+        case Kind::Pan:
+            out.set_pan(e.handle, e.number);
             break;
     }
 }

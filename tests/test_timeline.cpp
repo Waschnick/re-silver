@@ -56,6 +56,10 @@ struct FakeOutput : SoundOutput {
                      voices.end());
     }
     void set_volume(re::SoundHandle, float) override {}
+    void set_pan(re::SoundHandle, float) override {}
+    void set_frequency(re::SoundHandle, int32_t) override {}
+    void fade_in(re::SoundHandle, float) override {}
+    void fade_out(re::SoundHandle, float) override {}
     void stop_all() override { voices.clear(), music = 0; }
     void set_hold(bool h) override { hold = h; }
 

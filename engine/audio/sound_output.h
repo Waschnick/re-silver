@@ -17,6 +17,12 @@ public:
     virtual void stop_music() = 0;
     virtual void stop(re::SoundHandle h) = 0;
     virtual void set_volume(re::SoundHandle h, float volume) = 0;
+    virtual void set_pan(re::SoundHandle h, float pan) = 0;  // as in re::Mixer
+    // Samples per second at which the sound is read from now on, whatever its file says. 0 and less change nothing.
+    virtual void set_frequency(re::SoundHandle h, int32_t hz) = 0;
+    // As in Fades.
+    virtual void fade_in(re::SoundHandle h, float seconds) = 0;
+    virtual void fade_out(re::SoundHandle h, float seconds) = 0;
     virtual void stop_all() = 0;
     // Effekte und Sprache anhalten (true) oder weiterlaufen lassen; die Musik läuft weiter.
     virtual void set_hold(bool hold) = 0;

@@ -16,7 +16,7 @@ using Bytes = std::vector<uint8_t>;
 
 // Raise it with every change of a message or of the state (kSessionStateVersion and the versions inside it): both
 // sides need the same one.
-constexpr uint32_t kProtocolVersion = 3;
+constexpr uint32_t kProtocolVersion = 4;
 constexpr uint16_t kGamePort = 28840;    // TCP
 constexpr uint16_t kSearchPort = 28841;  // UDP, search in the home network
 constexpr int kMaxGuests = 2;
@@ -59,9 +59,22 @@ struct Hello {
 
 // One call of game::AudioSink.
 struct SoundEvent {
-    enum class Kind : uint8_t { Set, File, Stop, Volume, Music, StopRoom, Speech, Named };
+    enum class Kind : uint8_t {
+        Set,
+        File,
+        Stop,
+        Volume,
+        Music,
+        StopRoom,
+        Speech,
+        Named,
+        FadeIn,
+        FadeOut,
+        Frequency,
+        Pan
+    };
     Kind kind = Kind::Set;
-    int32_t handle = 0, set = 0, number = 0;  // number: volume as well
+    int32_t handle = 0, set = 0, number = 0;  // number: also volume, hundredths, Hz, pan
     bool loop = false, has_pos = false;
     Vec3 pos;
     std::string name;

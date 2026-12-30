@@ -34,8 +34,7 @@ AudioDevice::AudioDevice(const GameData& data, AudioTarget target) : data_(data)
     options.background_env = "SILVER_BACKGROUND";
     options.ahead_ms = kAheadMs;
     out_ = std::make_unique<re::AudioOutput>(
-        mixer_.rate(), [this](int16_t* stereo_frames, size_t frames) { mixer_.render(stereo_frames, frames); },
-        options);
+        mixer_.rate(), [this](int16_t* stereo_frames, size_t frames) { render(stereo_frames, frames); }, options);
     log_line("Sound: %s, latency %.0f ms", has_output() ? "output open" : "silent", latency_seconds() * 1000.0);
 }
 
@@ -61,12 +60,17 @@ re::SoundHandle AudioDevice::play(const std::string& rel_path, const re::SoundPa
             if (!file_exists(full)) throw std::runtime_error("Datei fehlt");
             stream = re::file_size(re::native_path(full)) >= kStreamBytes;
         }
-        if (stream) return mixer_.play(open_stream(full), params);
+        if (stream) return started(mixer_.play(open_stream(full), params), params);
     } catch (const std::exception& e) {
         report_once(key, e.what());
         return 0;
     }
-    return mixer_.play(clip(key), params);
+    return started(mixer_.play(clip(key), params), params);
+}
+
+re::SoundHandle AudioDevice::started(re::SoundHandle h, const re::SoundParams& params) {
+    fades_.started(h, params.volume);
+    return h;
 }
 
 re::SoundHandle AudioDevice::play_music(const std::string& name, float volume, bool loop) {
