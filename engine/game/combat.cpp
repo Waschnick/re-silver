@@ -318,6 +318,10 @@ void CombatSystem::init_fighter(Fighter& f, Actor& a) {
         set_stat(a, 28, s.hp);
         set_stat(a, 32, s.magic);
         set_stat(a, 44, s.armour);
+        const EnemyType* e = db_ && f.enemy_type >= 0 ? db_->enemy(f.enemy_type) : nullptr;
+        set_stat(a, 60, s.sight_far);
+        set_stat(a, 64, s.sight_near);
+        set_stat(a, 144, e && e->view_angle ? e->view_angle : s.sight_angle);
         // Element-Masken aus Skript 0 der Figur (rules::ElementMasks).
         // + 0xd8 und + 0xdc: Lieblings-Waffenklasse und Lieblingswaffe (Nahkampf, 0x4967e0).
         for (uint32_t offset : {108u, 112u, 116u, 168u, 216u, 220u}) {
@@ -1180,6 +1184,7 @@ void CombatSystem::tick() {
             continue;
         }
 
+        look_around(f, *a);
         // Eine Skriptanimation (play_char_anim) oder ein Gehbefehl hat die Kampfanimation ersetzt.
         if (f.phase != Phase::Idle && f.phase != Phase::Shield && !a->one_shot && elapsed < f.phase_frames)
             f.phase = Phase::Idle;
@@ -1361,6 +1366,12 @@ bool CombatSystem::script_call(uint32_t function, const int32_t* args, size_t ar
                 result = !x || (!x->one_shot && (!y || y->phase == Phase::Idle || y->phase == Phase::Dead)) ? 1 : 0;
             }
             return true;
+        case 135:  // is_char_not_fighting (Mac program 0xb71c5): in no attack round, neither first nor waiting
+            result = argc >= 1 && !in_fight(args[0]);
+            return true;
+        case 136:  // has_char_noticed_enemy (Mac program 0x5d63c)
+            result = argc >= 1 && has_noticed(args[0]);
+            return true;
         case 214:  // fn_214 (func_d6)(Figur): Angriff beenden (davhouse: Ende des Übungskampfs, vor char_walk_to)
             if (fa(f, a)) {
                 f->forced = f->target = 0;
@@ -1427,6 +1438,11 @@ bool CombatSystem::script_call(uint32_t function, const int32_t* args, size_t ar
             // Modul 3, Feld 1: der eigene Gegnergenerator (0x466eb0), hier nur für den Schamanen.
             if (args[1] == 3 && args[2] == 1 && shaman_kind(*f)) {
                 s_->generators().run_enemy(args[3], 0);
+                return true;
+            }
+            // Module 0, field 3: how far to each side it sees (rain/aft2arch: all around after the first fight).
+            if (args[1] == 0 && args[2] == 3) {
+                set_stat(*a, 144, args[3]);
                 return true;
             }
             return args[1] == 2 && (plague_param(*f, args[2], args[3]) || firel_param(*f, args[2], args[3]) ||
