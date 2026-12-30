@@ -33,6 +33,7 @@
 #include "game/story.h"
 #include "game/teleport.h"
 #include "game/window_input.h"
+#include "game_check.h"
 #include "game_coop.h"
 #include "game_items_ui.h"
 #include "game_story.h"
@@ -43,6 +44,7 @@
 #include "platform/window.h"
 #include "re/perf.h"
 #include "re/timeline.h"
+#include "start_options.h"
 #include "ui/credits.h"
 #include "ui/cursor.h"
 #include "ui/game_menu.h"
@@ -50,16 +52,13 @@
 #include "ui/ui_assets.h"
 #include "video_view.h"
 #include "world/exits.h"
-#ifdef _WIN32
-#include "game_check.h"
-#endif
 
 namespace silver {
 
 using namespace silver::game;
 using State = ShellFlow::State;
 
-// Ohne -data: neben der Exe, sonst launcher.ini oder GOG (setup/game_check.h, Karte 4030). macOS: neben dem Programm.
+// Ohne -data: neben der Exe, sonst launcher.ini, sonst (Windows) GOG (setup/game_check.h, Karte 4030).
 std::string default_data_dir() {
 #ifdef _WIN32
     std::string exe = exe_directory();
@@ -71,7 +70,7 @@ std::string default_data_dir() {
     WideCharToMultiByte(CP_ACP, 0, dir.c_str(), -1, narrow, sizeof(narrow), nullptr, nullptr);
     return narrow;
 #else
-    return exe_directory();
+    return setup::pick_game_dir(exe_directory());
 #endif
 }
 
@@ -84,6 +83,7 @@ struct Options {
     bool skip_intro = false;  // -skipintro (auch -no-intro): Firmenlogo und Intro überspringen, überstimmt silver.ini
     bool play_intro = false;  // -playintro: Filme wie im Original, überstimmt silver.ini
     std::string saves;
+    std::string mods;
     std::string ini;
     bool ini_given = false;
     bool mute = false;
@@ -117,7 +117,7 @@ Options parse_options() {
     for (int i = 1; i < process_argc(); ++i) {
         const std::string a = process_argv()[i];
         auto next = [&]() -> std::string {
-            if (i + 1 >= process_argc()) throw std::runtime_error("Wert fehlt nach " + a);
+            if (i + 1 >= process_argc()) throw BadOption("Wert fehlt nach " + a);
             return process_argv()[++i];
         };
         auto number = [&]() { return std::atoi(next().c_str()); };
@@ -134,6 +134,8 @@ Options parse_options() {
             o.play_intro = true;
         else if (a == "-saves")
             o.saves = next();
+        else if (a == "-mods")
+            o.mods = next();
         else if (a == "-ini")
             o.ini = next(), o.ini_given = true;
         else if (a == "-mute")
@@ -183,8 +185,8 @@ Options parse_options() {
             o.coop_join = next();
         else if (a == "-controls")
             o.controls = next();
-        else if (a == "-background")
-            continue;  // wirkt über SILVER_BACKGROUND (app/main.cpp)
+        else if (skip_start_option(a, next))
+            continue;
         else if (a == "-arrive")
             o.start.arrive = number();
         else if (a == "-state")
@@ -209,14 +211,14 @@ Options parse_options() {
         else if (a == "-magic-modern")
             o.magic_modern = true;
         else
-            throw std::runtime_error("unbekannte Option für das Spiel: " + a);
+            throw BadOption("unbekannte Option für das Spiel: " + a);
     }
-    if (o.snapshot_tick >= 0 && o.snapshot.empty())
-        throw std::runtime_error("-snapshot-tick braucht -snapshot datei.sav");
-    if (o.shot_tick >= 0 && o.shot.empty()) throw std::runtime_error("-shot-tick braucht -shot datei.bmp");
+    if (o.snapshot_tick >= 0 && o.snapshot.empty()) throw BadOption("-snapshot-tick braucht -snapshot datei.sav");
+    if (o.shot_tick >= 0 && o.shot.empty()) throw BadOption("-shot-tick braucht -shot datei.bmp");
     if (o.data.empty()) o.data = default_data_dir();
     if (o.saves.empty()) o.saves = SaveStore::default_dir();
     if (o.ini.empty()) o.ini = default_settings_path();
+    if (o.mods.empty()) o.mods = mods::default_mods_dir();
     return o;
 }
 
@@ -297,7 +299,6 @@ bool game_requested() {
 
 int run_game() {
     const Options opt = parse_options();
-    log_open(path_join(exe_directory(), "silver.log"));
     for (const std::string& line : setup::log_head(opt.data)) log_line("%s", line.c_str());
     // The last "Step:" line of a log that ends early says where the start stopped.
     log_line("Step: settings and mods");
@@ -318,8 +319,8 @@ int run_game() {
     // Mods (docs/modding.md): im Original-Modus nichts. Die Dateien überlagern vor dem ersten Lesen der Spieldaten, die
     // Lua-Skripte gehen an jedes neue GameView (configure). Entscheidung beim Start, eine Änderung gilt ab dem
     // nächsten.
-    const std::shared_ptr<const mods::ModSet> mod_set = mods::ModSet::load(
-        mods::default_mods_dir(), settings.original_mode ? mods::LoadMode::Original : mods::LoadMode::Normal);
+    const std::shared_ptr<const mods::ModSet> mod_set =
+        mods::ModSet::load(opt.mods, settings.original_mode ? mods::LoadMode::Original : mods::LoadMode::Normal);
     mod_set->log_summary();
     data.set_overlay(mod_set->overlay());
     if (opt.direct)

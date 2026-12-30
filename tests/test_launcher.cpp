@@ -61,7 +61,9 @@ const std::set<std::string> without_control = {
     "-room", "-raw", "-sprite", "-model", "-anim", "-model-yaw", "-overlay", "-sound", "-music", "-video", "-video-dir",
     "-video-start", "-loop", "-no-room", "-actor", "-nav", "-nav-path", "-nav-exit", "-scroll", "-script-trace",
     "-menu", "-ui-demo", "-map", "-dialog", "-font", "-menu-page", "-ui-page", "-ui-steps", "-mouse", "-gamedata",
-    "-gamedata-anim-s", "-gamedata-sheet", "-gamedata-page"};
+    "-gamedata-anim-s", "-gamedata-sheet", "-gamedata-page",
+    // For other launchers (app/start_options.h): this one keeps log and mods beside the program and checks by itself.
+    "-version", "-check", "-log", "-mods"};
 // intro, aufloesung: old keys without effect. fullscreen, fullscreen_exclusive: the control "window" (window=...).
 const std::set<std::string> keys_without_control = {"intro", "aufloesung", "fullscreen", "fullscreen_exclusive"};
 

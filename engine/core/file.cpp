@@ -30,4 +30,13 @@ void write_file(const std::string& path, const std::vector<uint8_t>& data) {
         throw std::runtime_error("Datei unvollständig geschrieben: " + path);
 }
 
+void make_parent_directories(const std::string& file) {
+    const size_t slash = file.find_last_of("\\/");
+    if (slash == std::string::npos || slash == 0) return;
+    const std::string dir = file.substr(0, slash);
+    if (directory_exists(dir)) return;
+    make_parent_directories(dir);
+    make_directory(dir);  // a failure shows when the file is written
+}
+
 }  // namespace silver

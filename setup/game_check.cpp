@@ -12,6 +12,7 @@
 #include <re/ci_path.h>
 
 #include "re/launcher/canvas.h"  // append_utf8
+#include "re/launcher/ini.h"
 #include "sha256.h"
 #endif
 
@@ -206,6 +207,18 @@ std::wstring pick_game_dir(const std::wstring& exe_dir, const std::wstring& gog_
 
 bool is_full_path(const std::wstring& p) {
     return p.size() >= 3 && ((p[1] == L':' && (p[2] == L'\\' || p[2] == L'/')) || (p[0] == L'\\' && p[1] == L'\\'));
+}
+#else
+std::string pick_game_dir(const std::string& exe_dir) {
+    const auto has_game = [](const std::string& dir) {
+        struct stat st = {};
+        return stat(re::ci_path(dir + "/fixed.pal").c_str(), &st) == 0 && S_ISREG(st.st_mode);
+    };
+    if (has_game(exe_dir)) return exe_dir;
+    re::launcher::IniFile ini;
+    ini.load(exe_dir + "/launcher.ini");
+    const std::string stored = ini.get("launcher", "game").value_or("");
+    return !stored.empty() && has_game(stored) ? stored : exe_dir;
 }
 #endif
 

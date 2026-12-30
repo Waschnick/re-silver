@@ -43,6 +43,11 @@ bool write_launcher_game(const std::wstring& exe_dir, const std::wstring& game_d
 // launcher.ini daneben, sonst gog_dir (find_gog_dir). Passt nichts, bleibt es der Ordner der Exe.
 std::wstring pick_game_dir(const std::wstring& exe_dir, const std::wstring& gog_dir);
 
+#ifndef _WIN32
+// The same on macOS and Linux, UTF-8 and without a registry: exe_dir, else "game" of the launcher.ini in it.
+std::string pick_game_dir(const std::string& exe_dir);
+#endif
+
 // Ein Zielordner muss ein voller Pfad sein (Laufwerk "C:\..." oder "\\Server\..."): ein relativer hinge vom Startordner
 // des Setups ab.
 bool is_full_path(const std::wstring& p);

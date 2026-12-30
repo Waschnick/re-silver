@@ -61,6 +61,20 @@ To play a build by hand: `uv run --no-project python -I tools/try.py`.
 
 `-room` shows the decoded room data: Page Up and Down step through all rooms, arrow keys scroll, `-overlay` draws the geometry (Tab cycles it). Other views: `-model chars/david/david.chr -anim chars/anims/run.anm`, `-raw levels/menu.raw`, `-sprite sprites/mouse.spr`. Options: `-scale 2`, `-shot out.bmp -shot-at 1 -quit 2`.
 
+### For launchers
+
+A program that starts the game can rely on this (`app/start_options.h`, tests `command_line_*`):
+
+| Call | Result |
+|---|---|
+| `silver -version` | one line on stdout with name and version |
+| `silver -check -data <folder>` | one line on stdout: the release of Silver, or what is missing. Exit code 0 or 3 |
+| `silver -shell -data <folder> -saves <folder> -ini <file> -mods <folder> -log <file>` | plays. With all of these given, nothing is written beside the program. Missing folders are created. `-log` works for the viewers too |
+
+Exit codes: 0 ok, 1 failed, 2 wrong option or missing value, 3 no game in the folder. `-version` and `-check` write no file. An unknown release that has all files the start reads counts as playable.
+
+Without `-data` the game takes the folder of the program, then the folder stored in the `launcher.ini` beside it, then (Windows) the GOG installation.
+
 ## Folders
 
 | Folder | What is in it |
