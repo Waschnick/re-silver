@@ -11,7 +11,7 @@ namespace silver {
 int vk_from_sdl_key(int keycode, int scancode);
 
 // Follows the key events of a window. anvil has a table of its own (re::sdl::vk_from_key) that looks at the keycode
-// only: such keys, the number pad and Pause are missing there.
+// only, so such keys are missing there.
 class HeldKeys {
 public:
     // event: the SDL_Event* that the window is about to handle.
