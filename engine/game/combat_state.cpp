@@ -274,6 +274,7 @@ void CombatSystem::read_state(ByteView view, bool apply) {
             r.mine_pos[i].x = in.f32(), r.mine_pos[i].y = in.f32(), r.mine_pos[i].z = in.f32();
         }
         r.unreachable = in.b(), r.shot = in.b(), r.flinched = in.b();
+        if (r.spot < 0 || r.spot > 7) throw std::runtime_error("Kampf im Spielstand: Rend außerhalb seiner Plätze");
     }
     DrakeRun drake;
     if (version >= 11) {

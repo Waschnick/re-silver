@@ -8,6 +8,7 @@
 #include "check.h"
 #include "game/game_session.h"
 #include "game/generators.h"
+#include "game/state_bytes.h"
 
 using namespace silver;
 using namespace silver::game;
@@ -69,6 +70,50 @@ SILVER_TEST_DATA(generators_savegame_roundtrip) {
         threw = true;
     }
     check(threw, "abgeschnittene Daten werfen");
+}
+
+// A state may hold any number. With a slot of -1 or without types the next tick would read outside of a list or divide
+// by 0. A generator whose script had no types is finished from the start and stays readable.
+SILVER_TEST_DATA(generators_broken_state) {
+    const GameData data(game_dir);
+    GameSession s(data);
+    s.start_in("rain/adesew02", -1, 1);
+    struct Numbers {
+        int32_t state = 1, types = 1, per_wave = 4, slot = 0, cursor = 0, target_cursor = 0, condition_words = 1;
+    };
+    const auto refused = [&](const Numbers& n) {
+        StateWriter w;
+        for (const int32_t v : {2, 1, 0, 1, n.state}) w.i32(v);  // next number, one generator: enemies, number, state
+        w.i64(0);
+        for (const int32_t v : {1, 0, 0, 0, 0, 1, 1}) w.i32(v);  // places, no doors, no points, ring, order, waves
+        w.i32(n.types);
+        for (int32_t i = 0; i < n.types; ++i) w.i32(156);
+        w.i32(n.per_wave);
+        for (int i = 0; i < 3 + 4 + 4 + 3; ++i) w.i32(0);  // start and target, pauses, trigger, number of wanderers
+        w.i32(1), w.i32(n.condition_words);
+        for (int32_t i = 0; i < n.condition_words; ++i) w.i32(3);
+        for (const int32_t v : {0, 0, n.slot, 0, n.cursor, n.target_cursor, 1, 0, 0, 0}) w.i32(v);
+        try {
+            s.generators().read_state({w.bytes().data(), w.bytes().size()}, false);
+        } catch (const std::exception& e) {
+            return std::string(e.what()).find("unplausibel") != std::string::npos;
+        }
+        return false;
+    };
+    const auto with = [](int32_t Numbers::* field, int32_t value) {
+        Numbers n;
+        n.*field = value;
+        return n;
+    };
+    check(!refused({}), "a running generator");
+    check(refused(with(&Numbers::types, 0)), "none without types");
+    for (int32_t Numbers::* field : {&Numbers::per_wave, &Numbers::slot, &Numbers::cursor, &Numbers::target_cursor})
+        check(refused(with(field, -1)) && refused(with(field, 0x7fffffff)) && !refused(with(field, 1000)),
+              "counters of a game");
+    check(refused(with(&Numbers::condition_words, 0)), "no empty condition");
+    Numbers finished = with(&Numbers::types, 0);
+    finished.state = 5;
+    check(!refused(finished), "finished and without types");
 }
 
 // Version 23 adds the loot (rain/btmstair: three items). A state from before ends each generator at its members and

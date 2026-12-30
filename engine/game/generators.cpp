@@ -231,7 +231,7 @@ int32_t Generators::run_wandering(int32_t script, int32_t delay) {
 bool Generators::finished(int32_t handle) const {
     for (const Gen& g : gens_) {
         if (kBase + 16 * g.id != handle) continue;
-        return g.wandering ? g.state == 4 : g.state == 5;  // 9: Zustand 5 (alles erzeugt und tot), 10: Zustand 4
+        return g.finished();
     }
     return true;  // unbekanntes Handle: gilt als beendet (Raum gewechselt)
 }
@@ -247,6 +247,15 @@ bool Generators::active(int32_t handle) const {
 
 // ---------------------------------------------------------------------------------------------------------
 // Hilfen
+
+// Counters and lists that pick a type, a door or a place while it runs. A savegame may hold any number.
+bool Generators::Gen::can_run() const {
+    constexpr int kMax = 1 << 24;  // far more than a game reaches, and one more still fits into an int
+    const bool counters = std::min({per_wave, slot, cursor, target_cursor}) >= 0 &&
+                          std::max({per_wave, slot, cursor, target_cursor}) <= kMax;
+    return counters && !types.empty() &&
+           std::none_of(conditions.begin(), conditions.end(), [](const std::vector<int>& c) { return c.empty(); });
+}
 
 int Generators::rnd(Gen& g, int n) {
     if (n <= 1) return 0;
@@ -613,6 +622,7 @@ void Generators::read_state(ByteView in, bool apply, bool with_loot) {
         if (nm < 0 || nm > 64) throw std::runtime_error("Spielstand: Generatoren unlesbar");
         for (int32_t i = 0; i < nm; ++i) g.members.push_back(r.i32());
         if (with_loot) g.loot = read_ints(r), g.loot_mask = uint32_t(r.i32());
+        if (!g.finished() && !g.can_run()) r.fail("Generatoren unplausibel");
         gens.push_back(g);
     }
     if (r.remaining() != 0) throw std::runtime_error("Spielstand: Daten hinter den Generatoren");
