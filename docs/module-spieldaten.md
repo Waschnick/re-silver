@@ -46,7 +46,7 @@ Skript 0 setzt Felder an `character_stats_p` (Byteversatz): `+0` 1, `LEVEL` +4, 
 
 ### Helden und Kennungen (`charstat.sct`)
 
-`handle_names_p`: Sätze zu 7 Wörtern {Name, Bits, ?, ?, Anzeigename oder 0, zweiter Name oder 0, Zeiger} bis Name 0. Kennung = (Nummer + 1) x 65536: belegt, weil David der erste Satz ist und die Raumskripte David mit 65536 ansprechen (`engine/script/null_api.h`); die Kennungen stimmen mit silver-sct `characters.md` überein (Chiaro 131072, Vivienne 196608, Cagen 262144, Jug 327680). `valid_hero_list_p`: Sätze zu 7 Wörtern {Kennung, 5 Zahlen, -1} bis 0, belegt sechs Helden: David, Sekune, Vivienne, Chiaro, Jug, Cagen (die 5 Zahlen vermutet Lage im Rebellenlager, Handbuch S. 15). Grandad ist kein Held (Gegnereintrag `hgrandad.`, laut silver-sct "Freund, nicht spielbar").
+`handle_names_p`: Sätze zu 7 Wörtern {Name, Bits, Speicherplätze (Funktion 140), ?, Anzeigename oder 0, zweiter Name oder 0, Zeiger} bis Name 0. Kennung = (Nummer + 1) x 65536: belegt, weil David der erste Satz ist und die Raumskripte David mit 65536 ansprechen (`engine/script/null_api.h`); die Kennungen stimmen mit silver-sct `characters.md` überein (Chiaro 131072, Vivienne 196608, Cagen 262144, Jug 327680). `valid_hero_list_p`: Sätze zu 7 Wörtern {Kennung, 5 Zahlen, -1} bis 0, belegt sechs Helden: David, Sekune, Vivienne, Chiaro, Jug, Cagen (die 5 Zahlen vermutet Lage im Rebellenlager, Handbuch S. 15). Grandad ist kein Held (Gegnereintrag `hgrandad.`, laut silver-sct "Freund, nicht spielbar").
 
 ### Maße
 
