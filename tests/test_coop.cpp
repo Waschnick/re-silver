@@ -216,7 +216,8 @@ SILVER_TEST(coop_messages_are_checked) {
         return coop::read_sounds(r);
     };
     check(sounds("speech/a.wav").at(0).name == "speech/a.wav", "a sound of the game");
-    for (const char* path : {"../secret", "C:/a.wav", "/etc/a", "\\\\host\\a.wav"})
+    for (const char* path :
+         {"../secret", "C:/a.wav", "/etc/a", "\\\\host\\a.wav", "sound/../../a.wav", "sound/nul.wav"})
         check(throws([&] { sounds(path); }), std::string("no file outside of the game: ") + path);
 }
 

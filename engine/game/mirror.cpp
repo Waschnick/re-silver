@@ -32,7 +32,7 @@ void SaveAccess::read_dialog(StateReader& r, DialogRunner& d) {
     if (phase > uint8_t(DialogPhase::Trade)) throw std::runtime_error("Mirror: unknown phase of a dialog");
     d.phase_ = DialogPhase(phase);
     if (!d.active()) return;
-    const std::string folder = r.str(), event = r.str(), trigger = r.str();
+    const std::string folder = r.file_name(), event = r.str(), trigger = r.str();
     const int32_t topic = r.i32();
     if (folder != d.folder_ || event != d.script_.event || trigger != d.script_.trigger || topic != d.topic_) {
         const DialogRunner::Source& source = folder == d.global_.folder ? d.global_ : d.room_;
@@ -49,7 +49,7 @@ void SaveAccess::read_dialog(StateReader& r, DialogRunner& d) {
     }
     d.step_ = r.u32();
     d.line_start_ = r.i64(), d.speech_ticks_ = r.i32();
-    d.speech_path_ = r.str();
+    d.speech_path_ = r.file_name();
     d.partner_ = r.i32();
     d.candidates_.resize(r.count(4));
     for (int32_t& c : d.candidates_) c = r.i32();
@@ -74,7 +74,7 @@ void SaveAccess::show(GameSession& s, ByteView state, int player) {
     const int x = s.scroll_x_, y = s.scroll_y_;
     load(s, session, Purpose::Mirror);
     read_dialog(r, *s.dialog_);
-    s.story_->movie_ = r.str();
+    s.story_->movie_ = r.file_name();
     s.waiting_exit_ = r.i32();
     for (auto& kv : s.actors_) kv.second.ordered = r.b();
     if (r.remaining() != 0) throw std::runtime_error("Mirror: data behind the state");

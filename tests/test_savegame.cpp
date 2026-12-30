@@ -15,8 +15,10 @@
 #include "game/dialog_runner.h"
 #include "game/game_session.h"
 #include "game/magic.h"
+#include "game/mirror.h"
 #include "game/savegame.h"
 #include "game/settings.h"
+#include "game/state_bytes.h"
 #include "game/story.h"
 #include "old_state.h"
 #include "re/inflate.h"
@@ -200,6 +202,59 @@ SILVER_TEST_DATA(savegame_load_errors) {
     const std::string fake = "gno/xxxxxxxx";
     std::copy(fake.begin(), fake.end(), v.begin() + 8);
     fails(v, "unbekannter Raum");
+}
+
+// Names in a state become paths of files, so they stay in the folder of the game.
+SILVER_TEST(savegame_file_names) {
+    const auto read = [](const std::string& name) {
+        StateWriter w;
+        w.str(name);
+        return StateReader({w.bytes().data(), w.bytes().size()}).file_name();
+    };
+    for (const char* name : {"", "gno/boilarea", "chars/david/stdstill.anm", "chars\\david\\stdstill.anm"})
+        check(read(name) == name, std::string("a name of the game: ") + name);
+    for (const char* name : {"..", "../../secret", "chars/../../secret", "chars\\..\\..\\secret", "/etc/a", "C:/a.anm",
+                             "\\\\host\\a.anm", "chars/nul"}) {
+        bool refused = false;
+        try {
+            read(name);
+        } catch (const std::exception&) {
+            refused = true;
+        }
+        check(refused, std::string("not inside the game: ") + name);
+    }
+}
+
+// The same through whole states, for the room, the animation of a figure and the picture of an effect.
+SILVER_TEST_DATA(savegame_file_names_in_states) {
+    const GameData data(game_dir);
+    GameSession s(data), b(data);
+    s.start_in("gno/boilarea");
+    SpriteLook look;
+    look.sheet = "twinkle", look.anim = 0;
+    s.magic().add_sprite(look, s.primary_actor()->position, 0, true, "test");
+    for (int i = 0; i < 20; ++i) s.tick();
+    b.new_game();
+    const uint64_t before = b.state_hash();
+    const auto refused = [&](std::vector<uint8_t> state, const std::string& name,
+                             const std::function<void(ByteView)>& load) {
+        const std::string outside = ("../../" + std::string(name.size(), 'x')).substr(0, name.size());
+        auto at = std::search(state.begin(), state.end(), name.begin(), name.end());
+        if (at == state.end()) return false;
+        for (; at != state.end(); at = std::search(at, state.end(), name.begin(), name.end()))
+            std::copy(outside.begin(), outside.end(), at);
+        try {
+            load({state.data(), state.size()});
+        } catch (const std::exception& e) {
+            std::printf("     %s: %s\n", outside.c_str(), e.what());
+            return b.state_hash() == before && std::string(e.what()).find("Dateiname") != std::string::npos;
+        }
+        return false;
+    };
+    for (const std::string& name : {s.room().name, s.primary_actor()->stand_anim, look.sheet}) {
+        check(refused(save_session(s), name, [&](ByteView v) { load_session(b, v); }), "savegame, instead of " + name);
+        check(refused(mirror_session(s), name, [&](ByteView v) { show_mirror(b, v, 1); }), "host, instead of " + name);
+    }
 }
 
 SILVER_TEST(savegame_file_format) {

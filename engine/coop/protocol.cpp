@@ -6,6 +6,7 @@
 
 #include "game/state_bytes.h"
 #include "net/lan.h"
+#include "re/mod_manifest.h"
 
 namespace silver::coop {
 
@@ -54,9 +55,7 @@ std::string text(ByteReader& r, size_t longest) {
 // A guest plays the files the host names, but only those of the game.
 std::string file_name(ByteReader& r) {
     std::string s = text(r, kMaxPath);
-    if (s.find("..") != std::string::npos || s.find(':') != std::string::npos ||
-        (!s.empty() && (s[0] == '/' || s[0] == '\\')))
-        broken("file name");
+    if (!s.empty() && !re::is_safe_relative_path(s)) broken("file name");
     return s;
 }
 
