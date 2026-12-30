@@ -771,8 +771,7 @@ std::string format_play_time(int64_t ticks) {
 // Ablage
 
 void write_save_file(const std::string& path, const SaveGame& g) {
-    const size_t slash = path.find_last_of("\\/");
-    if (slash != std::string::npos) make_directory(path.substr(0, slash));  // gibt es den Ordner schon: kein Fehler
+    make_parent_directories(path);
     const std::string tmp = path + ".tmp";
     write_file(tmp, encode_save(g));
     std::remove(path.c_str());

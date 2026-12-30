@@ -46,6 +46,7 @@
 #include "room_scene_view.h"
 #include "script_trace.h"
 #include "showcase.h"
+#include "start_options.h"
 #include "ui/own_text.h"
 #include "ui_views.h"
 #include "video_view.h"
@@ -86,7 +87,7 @@ Options parse_options() {
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string {
-            if (i + 1 >= argc) throw std::runtime_error("Wert fehlt nach " + a);
+            if (i + 1 >= argc) throw BadOption("Wert fehlt nach " + a);
             return argv[++i];
         };
         if (a == "-data")
@@ -133,10 +134,10 @@ Options parse_options() {
             std::sscanf(next().c_str(), "%d,%d", &o.scroll_x, &o.scroll_y);
         else if (a == "-script-trace")
             o.script_trace = next();
-        else if (a == "-background")
-            continue;  // wirkt über SILVER_BACKGROUND (app/main.cpp)
+        else if (skip_start_option(a, next))
+            continue;
         else
-            throw std::runtime_error("unbekannte Option " + a);
+            throw BadOption("unbekannte Option " + a);
     }
     if (o.data.empty()) o.data = exe_directory();
     return o;
@@ -167,20 +168,21 @@ void draw_sprites(Surface& s, const GameData& data, const std::string& rel) {
     log_line("Sprites %s: %zu Bilder, Art %u", rel.c_str(), sheet.frames.size(), unsigned(sheet.format));
 }
 
-int run() {
-    // Automatische Läufe (Bildbeleg, Zeitlimit, Eingabeskript) im Hintergrund: kein Vollbild, kein Fokus, Maus frei
-    // (platform/window.h, hides_window). Von Hand: -background oder SILVER_BACKGROUND=1.
-    const std::vector<std::string> args(process_argv() + 1, process_argv() + process_argc());
-    if (hides_window(args, std::getenv("SILVER_BACKGROUND"))) set_process_env("SILVER_BACKGROUND", "1");
+int run(const StartOptions& asked, const std::string& game_dir) {
+    if (asked.version) {
+        std::printf("%s\n", setup::version_line().c_str());
+        return kExitOk;
+    }
+    if (asked.check) return check_game(game_dir);
 #ifdef _WIN32
     quiet::no_error_dialogs();
 #endif
+    open_start_log(asked.log);
     if (showcase_requested()) return run_showcase();  // -showcase (app/showcase.h)
     if (game_requested()) return run_game();          // Vorgabe ohne Ansicht (platform/start_mode.h)
     if (ui_view_requested()) return run_ui_view();    // -menu, -ui-demo, -dialog, -font, -map (app/ui_views.h)
     if (gamedata_view_requested()) return run_gamedata_view();  // -gamedata (app/gamedata_view.h)
     Options opt = parse_options();
-    log_open(path_join(exe_directory(), "silver.log"));
     for (const std::string& line : setup::log_head(opt.data)) log_line("%s", line.c_str());
     GameData data(opt.data);
     log_line("silver.exe, Daten: %s", data.root().c_str());
@@ -258,12 +260,9 @@ int run() {
 }  // namespace
 
 // Text der Fehlermeldung: in einer nicht deutschen Fassung ein englischer Satz vor der Meldung der Ausnahme.
-static std::string error_box_text(const char* what) {
-    std::string dir;
-    for (int i = 1; i + 1 < process_argc(); ++i)
-        if (std::string(process_argv()[i]) == "-data") dir = process_argv()[i + 1];
+static std::string error_box_text(const std::string& game_dir, const char* what) {
     try {
-        const ui::Lang lang = ui::game_language(GameData(dir.empty() ? default_data_dir() : dir));
+        const ui::Lang lang = ui::game_language(GameData(game_dir));
         if (lang == ui::Lang::German) return what;
         return ui::own_entry(ui::Own::ErrorBox).en + std::string(what);
     } catch (const std::exception&) {
@@ -271,18 +270,31 @@ static std::string error_box_text(const char* what) {
     }
 }
 
+// Logs and shows why the start or the game failed. Unattended (background mode: -shot, -quit, -input,
+// SILVER_BACKGROUND ..., or -showcase) without a dialog, which would hold up the run or open while someone works.
+static void report_failure(const std::string& game_dir, const char* what) {
+    log_line("Fehler: %s", what);
+    if (!background_mode() && !showcase_requested())
+        show_error_box("silver.exe", error_box_text(game_dir, what).c_str());
+}
+
 static int run_app() {
+    const std::vector<std::string> args(process_argv() + 1, process_argv() + process_argc());
+    // Automatische Läufe (Bildbeleg, Zeitlimit, Eingabeskript) im Hintergrund: kein Vollbild, kein Fokus, Maus frei
+    // (platform/window.h, hides_window). Von Hand: -background oder SILVER_BACKGROUND=1.
+    if (only_answers(args) || hides_window(args, std::getenv("SILVER_BACKGROUND")))
+        set_process_env("SILVER_BACKGROUND", "1");
+    std::string game_dir;
     try {
-        return run();
+        const StartOptions start = read_start_options(args);
+        game_dir = start.data.empty() ? default_data_dir() : start.data;
+        return run(start, game_dir);
+    } catch (const BadOption& e) {
+        report_failure(game_dir, e.what());
+        return kExitBadOption;
     } catch (const std::exception& e) {
-        log_line("Fehler: %s", e.what());
-        // Unbeaufsichtigt (Hintergrundmodus: -shot, -quit, -input, SILVER_BACKGROUND ..., oder -showcase): kein Dialog,
-        // der den Lauf aufhält oder beim Arbeiten aufgeht.
-        bool unattended = background_mode();
-        for (int i = 1; i < process_argc(); ++i)
-            unattended = unattended || std::string(process_argv()[i]) == "-showcase";
-        if (!unattended) show_error_box("silver.exe", error_box_text(e.what()).c_str());
-        return 1;
+        report_failure(game_dir, e.what());
+        return setup::edition_of(game_dir).found ? kExitFailed : kExitNoGame;
     }
 }
 

@@ -160,7 +160,7 @@ Code: `engine/game/savegame.h` and `.cpp`. The format is the project's own, not 
 * `SaveStore`: 20 slots, `<exe>/saves/saveNN.sav`, written to a temporary file first.
 * Snapshots (`engine/game/snapshots.h`) are ordinary savegame files written at any tick or at every room change.
 
-Settings are in `<exe>/silver.ini` (`engine/game/settings.h`), shared by the shell and the launcher (`-game` does not read it). The launcher keeps its start options in `<exe>/launcher.ini`, except one-shot switches (capture, input, snapshots, speed, hidden run), which it never stores. Background runs (`-shot`, `-quit`, `-quit-tick`, `-headless`, `-input`, `-background`) leave the ini alone unless `-ini` is given. The log is `<exe>/silver.log`.
+Settings are in `<exe>/silver.ini` (`engine/game/settings.h`), shared by the shell and the launcher (`-game` does not read it). The launcher keeps its start options in `<exe>/launcher.ini`, except one-shot switches (capture, input, snapshots, speed, hidden run), which it never stores. Background runs (`-shot`, `-quit`, `-quit-tick`, `-headless`, `-input`, `-background`) leave the ini alone unless `-ini` is given. The log is `<exe>/silver.log`, or the file of `-log`.
 
 ## Where do I put X
 
