@@ -16,7 +16,7 @@ SILVER_GAME_DIR=<game folder> sh tools/build-linux.sh -i   # copies game and lau
 <game folder>/re-silver-launcher                        # the launcher, Play starts the game
 ```
 
-The first configure loads anvil (shared code, fixed tag in `CMakeLists.txt`), libogg and libtheora from the net.
+The first configure loads anvil (shared code, fixed tag in `CMakeLists.txt`), libogg, libtheora and libvorbis from the net.
 
 Game folder: the files of your own installation (the GOG release, installed on Windows or unpacked), the folder with `silver/`, `fixed.pal` and `options.pal`. Upper and lower case of the file names does not matter. The game is called `re-silver` there, because the data has a folder `silver`. Without `SILVER_GAME_DIR` the script takes `game_dir` of `.local/machine.json`, else `~/Games/silver`.
 

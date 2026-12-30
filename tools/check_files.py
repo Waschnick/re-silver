@@ -17,8 +17,8 @@ BINARY = {".png", ".jpg", ".ico"}  # the only binary files we keep
 FORBIDDEN = {".exe", ".dll", ".iso", ".bin", ".cue", ".zip", ".7z", ".rar", ".pak", ".spr", ".raw", ".chr", ".anm",
              ".an2", ".sct", ".eng", ".pal", ".dat", ".smk", ".ogv", ".avi", ".wav", ".mp3", ".ogg", ".bmp", ".sav",
              ".dmp", ".gpr", ".rep", ".gar", ".pdb", ".obj", ".lib"}
-# Own files that would be refused otherwise: a test video made for the decoder test, and the ReClass notes of 2018.
-ALLOWED = {"tests/data/three_colors.ogv", "classes/silver.reclass"}
+# Own files that would be refused otherwise: a video and a tone made for the decoder tests, and the ReClass notes of 2018.
+ALLOWED = {"tests/data/three_colors.ogv", "tests/data/tone.ogg", "classes/silver.reclass"}
 SOURCE = {".c", ".h", ".cpp", ".hpp", ".inl"}
 DECOMPILED = re.compile(rb"\b(?:FUN|DAT|LAB|PTR|sub|loc|dword|byte)_[0-9a-fA-F]{6,8}\b|\bundefined[1248]\b|\b__thiscall\b|\bin_(?:EAX|ECX|EDX)\b")
 

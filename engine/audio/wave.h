@@ -18,7 +18,10 @@
 
 namespace silver {
 
-enum class WaveCodec : uint16_t { Pcm = 1, ImaAdpcm = 0x11 };
+class VorbisSound;
+
+// Vorbis: the file is an .ogg, `data` is all of it (audio/vorbis.h). The value is not a tag of a WAV.
+enum class WaveCodec : uint16_t { Pcm = 1, ImaAdpcm = 0x11, Vorbis = 0xffff };
 
 struct WaveFormat {
     WaveCodec codec = WaveCodec::Pcm;
@@ -63,6 +66,11 @@ size_t decode_ima_block(ByteView block, uint16_t channels, int16_t* out, size_t 
 class WaveDecoder {
 public:
     explicit WaveDecoder(WaveInfo info);
+    ~WaveDecoder();
+    WaveDecoder(const WaveDecoder&) = delete;
+    WaveDecoder& operator=(const WaveDecoder&) = delete;
+    WaveDecoder(WaveDecoder&&) = delete;
+    WaveDecoder& operator=(WaveDecoder&&) = delete;
 
     const WaveInfo& info() const { return info_; }
     uint16_t channels() const { return info_.format.channels; }
@@ -83,6 +91,7 @@ private:
     uint32_t block_index_ = UINT32_MAX;  // dekodierter Block in block_
     size_t block_count_ = 0;             // Abtastpunkte in block_
     std::vector<int16_t> block_;
+    std::unique_ptr<VorbisSound> vorbis_;
 };
 
 // Proben als 16 Bit mit Vorzeichen, verschränkt. So mischt der Mischer kurze Töne.

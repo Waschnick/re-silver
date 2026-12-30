@@ -144,4 +144,4 @@ Silver is one of the classics we are rebuilding. You can find all of them on [ga
 
 This repository contains no code from the original programs and no game files; the banner, the launcher pictures and the screenshots show artwork of the original game. Silver and its trademarks belong to their respective rights holders. This project is not affiliated with or endorsed by them.
 
-Licensed under Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Please credit Michael Malura ([malura.de](https://malura.de)) when you use this code. Built on [anvil](https://github.com/maluramichael/anvil), Lua and libtheora; the projects read to learn the file formats are in [THIRD_PARTY.md](THIRD_PARTY.md).
+Licensed under Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Please credit Michael Malura ([malura.de](https://malura.de)) when you use this code. Built on [anvil](https://github.com/maluramichael/anvil), Lua, libtheora and libvorbis; the projects read to learn the file formats are in [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "audio/vorbis.h"
+
 namespace silver {
 namespace {
 
@@ -57,6 +59,17 @@ void put_tag(std::vector<uint8_t>& out, const char* tag) {
 }  // namespace
 
 WaveInfo WaveInfo::parse(ByteView riff) {
+    if (VorbisSound::is_ogg(riff)) {
+        const VorbisSound sound(riff);
+        WaveInfo w;
+        w.format.codec = WaveCodec::Vorbis;
+        w.format.channels = sound.channels();
+        w.format.rate = sound.rate();
+        w.format.bits = 16;
+        w.data = riff;
+        w.frames = w.block_frames = sound.frames();
+        return w;
+    }
     if (riff.size < 12 || std::memcmp(riff.data, "RIFF", 4) != 0 || std::memcmp(riff.data + 8, "WAVE", 4) != 0)
         throw std::runtime_error("WAV: kein RIFF/WAVE-Kopf");
     // Die RIFF-Länge zählt ab Byte 8; ist sie zu groß, gilt das Dateiende.
@@ -168,7 +181,10 @@ size_t decode_ima_block(ByteView block, uint16_t channels, int16_t* out, size_t 
 WaveDecoder::WaveDecoder(WaveInfo info) : info_(std::move(info)) {
     if (info_.format.codec == WaveCodec::ImaAdpcm)
         block_.resize(size_t(info_.format.samples_per_block) * info_.format.channels);
+    if (info_.format.codec == WaveCodec::Vorbis) vorbis_ = std::make_unique<VorbisSound>(info_.data);
 }
+
+WaveDecoder::~WaveDecoder() = default;
 
 void WaveDecoder::load_block(uint32_t index) {
     if (block_index_ == index) return;
@@ -183,6 +199,12 @@ size_t WaveDecoder::read(int16_t* out, size_t frames) {
     const WaveFormat& f = info_.format;
     const uint16_t ch = f.channels;
     frames = (std::min)(frames, size_t(info_.frames - pos_));
+    if (vorbis_) {
+        vorbis_->seek(pos_);
+        const size_t got = vorbis_->read(out, frames);
+        pos_ += uint32_t(got);
+        return got;
+    }
     size_t done = 0;
     while (done < frames) {
         if (f.codec == WaveCodec::Pcm) {

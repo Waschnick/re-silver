@@ -238,6 +238,15 @@ void read_theora(ByteView b) {
     film.frame(0);
 }
 
+void read_vorbis(ByteView b) {
+    WaveDecoder sound(WaveInfo::parse(b));
+    std::vector<int16_t> out(size_t(4096) * sound.channels());
+    for (int k = 0; k < 8 && sound.read(out.data(), 4096) > 0; ++k) {
+    }
+    sound.seek(sound.frames() / 2);
+    sound.read(out.data(), 4096);
+}
+
 void read_jpeg(ByteView b) {
     JpegDecoder decoder;
     std::vector<uint32_t> pixels;
@@ -556,6 +565,11 @@ SILVER_TEST(broken_jpeg_size) {
 SILVER_TEST(broken_theora_film) {
     const Bytes film = read_file(path_join(SILVER_SOURCE_DIR, "tests/data/three_colors.ogv"));
     read_changed("three_colors.ogv", film, {200, kWholeFile, repair_ogg}, read_theora);
+}
+
+SILVER_TEST(broken_vorbis) {
+    const Bytes tone = read_file(path_join(SILVER_SOURCE_DIR, "tests/data/tone.ogg"));
+    read_changed("tone.ogg", tone, {400, kWholeFile, repair_ogg}, read_vorbis);
 }
 
 // Three pictures of this size are allocated before the first one is read.
