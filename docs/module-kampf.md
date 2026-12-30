@@ -184,7 +184,7 @@ Angriffslust aus `chartemp.sct` Schlüssel 7 (`EnemyType::ai_level`, Zusammenhan
 | 3 | devious | 14 | 30 % HP |
 | 4 | cowardly | 20 | 50 % HP |
 
-Weitere eigene Regeln: ein angehaltener Feind wacht auf, wenn er getroffen wird (außer im Übungskampf und mit festem Ziel); eine kämpfende KI-Figur weicht bis auf 70 % der Summe beider Körperradien von ihrem Ziel zurück (sonst gibt es keine Kollision zwischen Figuren); Tiere und Ungeheuer mit eigenen Angriffen bekommen keine allgemeinen Menschenanimationen für Treffer, Tod, Ausweichen und Schild (am Bild verbiegen sie das Skelett), ohne eigene Todesanimation verschwinden sie nach der Liegezeit.
+Weitere eigene Regeln: ein angehaltener Feind wacht auf, wenn er getroffen wird (außer im Übungskampf und mit festem Ziel); eine kämpfende KI-Figur weicht bis auf 70 % der Summe beider Körperradien von ihrem Ziel zurück, höchstens bis 80 % ihrer Reichweite (sonst gibt es keine Kollision zwischen Figuren; ohne die Grenze kamen hellcat, hound, leopard und werewolf nie zum Schlag, Test `combat_long_bodies_strike`); Tiere und Ungeheuer mit eigenen Angriffen bekommen keine allgemeinen Menschenanimationen für Treffer, Tod, Ausweichen und Schild (am Bild verbiegen sie das Skelett), ohne eigene Todesanimation verschwinden sie nach der Liegezeit.
 
 Belegt im Test: ein Grunt in 700 Einheiten bemerkt David, nähert sich und schlägt nach 36 Takten zu (`combat_enemy_ai`); Jug greift einen Grunt von selbst an, der Grunt fällt ohne Zutun des Spielers (`combat_companion`). Figuren weichen einander nicht aus (offen: Abstand zwischen Figuren).
 
