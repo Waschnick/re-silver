@@ -130,6 +130,33 @@ engine.register_handler("on_hero_hit", function(id, dmg) engine.log("hit") end)
           "Treffer und Tod des Helden: " + joined(sm.scripts().output()));
 }
 
+// A handler that hurts a hero adds to the list of combat events while the hits are reported (found with
+// AddressSanitizer: the list moved in memory and the loop read the old place).
+SILVER_TEST_DATA(mods_session_damage_inside_a_handler) {
+    const GameData data(game_dir);
+    Rig r(data);
+    const TempDir tmp("session_damage");
+    const auto set = make_set(tmp, R"(
+local hits = 0
+engine.register_handler("on_hero_hit", function(id, dmg)
+    hits = hits + 1
+    if dmg == 5 then
+        for i = 1, 100 do hero.hurt(1, 1); hero.heal(1, 1) end
+        engine.log("hit " .. hits)
+    end
+end)
+)");
+    SessionMods sm(set, r.s, &r.items, 0x79);
+    sm.start();
+    const size_t before = r.s.combat()->events().size();
+    // Two hits in one tick: the second is read after the handler of the first has added its own.
+    for (int i = 0; i < 2; ++i) apply_damage(r.s, r.s.primary_actor()->handle, DamageInfo{0, 5, 0, DamageKind::Script});
+    run(r, sm, 1);
+    check(joined(sm.scripts().output()) == "M: hit 1|M: hit 2|",
+          "both hits are reported, not the damage of the handler: " + joined(sm.scripts().output()));
+    check(r.s.combat()->events().size() >= before + 202, "the handler added its own hits");
+}
+
 // Ein Mod, der nichts ändert, verändert den Spielverlauf nicht: gleiche Takte, gleicher Zustand (state_hash) wie ohne
 // Mods.
 SILVER_TEST_DATA(mods_session_idle_mod_keeps_the_game_identical) {
