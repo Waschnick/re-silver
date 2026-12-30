@@ -1,6 +1,6 @@
 # Origin of the pictures
 
-No code, no game files and no tables of the original are in this repository. Test `report_no_original_content` checks the sources for machine code and unexplained byte tables, that every picture below `app`, `launcher`, `setup` and `docs` is listed here, and that the setup writes only what it brought itself. `tools/check_files.py` refuses the file types of the game.
+No code and no game files of the original are in this repository. Some values the game keeps only in its program were read there and written into our sources: small tables of numbers and the names of the speaker portraits, for example in `engine/gamedata/rules.cpp`, `engine/game/combat_apoc.cpp` and `engine/ui/speaker_portraits.cpp`. Comments beside them name the address in `silver.exe`. Test `report_no_original_content` checks the sources for machine code and unexplained byte tables, that every picture below `app`, `launcher`, `setup` and `docs` is listed here, and that the setup writes only what it brought itself. `tools/check_files.py` refuses the file types of the game.
 
 The banner, launcher pictures and screenshots show artwork of the original game, see the README.
 

@@ -13,7 +13,7 @@ Stand 02.12.2026, GOG-Fassung 1.23 deutsch (Build 22789). Ziel: Meilenstein 8 (g
 
 Die Deutung der 313 Nummern ist in vier Bereichen parallel entstanden (0 bis 79, 80 bis 159, 160 bis 239, 240 bis 312) und dann zusammengeführt; die Funktionen für Räume, Reisen und Filme sind hier im Text begründet.
 
-Stand der Tabelle: 35 belegt, 193 vermutet, 85 offen (darunter die 32 nie aufgerufenen). Von den 187 aufgerufenen Funktionen ohne Katalognamen haben 134 einen Namensvorschlag (21 belegt, 113 vermutet), 53 bleiben offen. Sechs Katalognamen passen nach den Fundstellen nicht und sind ersetzt: 7 `save_room_memory` (speichert beliebige Werte, nicht nur Lagen), 48 `find_party_item` (sucht bei den Helden, erzeugt nichts), 216 `load_room_memory`, 227 `chars_face_each_other`, 279 `set_room_cleared`, 287 `scroll_to_pos_at_speed`.
+Stand der Tabelle (30.12.2026, Spalte `beleg` gezählt): 73 belegt, 167 vermutet, 73 offen (darunter die 32 nie aufgerufenen). Bei der ersten Erhebung waren es 35, 193 und 85; daher die folgenden Zahlen. Von den 187 aufgerufenen Funktionen ohne Katalognamen haben 134 einen Namensvorschlag (21 belegt, 113 vermutet), 53 bleiben offen. Sechs Katalognamen passen nach den Fundstellen nicht und sind ersetzt: 7 `save_room_memory` (speichert beliebige Werte, nicht nur Lagen), 48 `find_party_item` (sucht bei den Helden, erzeugt nichts), 216 `load_room_memory`, 227 `chars_face_each_other`, 279 `set_room_cleared`, 287 `scroll_to_pos_at_speed`.
 
 Spalten von `docs/funktionen.tsv`: `nr`, `vorgeschlagener_name`, `argumente`, `rückgabe` (`-` = nie genutzt), `gruppe`, `beleg`, `fundstellen_kurz` (Aufrufzahl aus dem eigenen Leser, typische Räume), `bedeutung` (mit Grund der Deutung).
 

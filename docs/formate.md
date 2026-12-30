@@ -21,6 +21,10 @@ Unter `silver/` liegen 10.284 Dateien (1,63 GB): `chars/` (Figuren, Animationen)
 | `.smg` | 359 | addition of the GOG releases: the Smacker films again, packed with LZ4 | proven; taken where a copy has no `.smk`, as the GOG release for the Mac (`docs/module-video.md`, "SMG") |
 | `.ogg` | 3,231 | addition of the GOG releases: every WAV again as Ogg Vorbis | proven; taken where a copy has no WAV, as the GOG release for the Mac (`docs/module-ton.md`) |
 | `.ogv` | 4 | addition of the GOG releases: the AVI movies as Theora | proven, the engine takes the picture from them, and the sound too where a copy has no AVI, as the GOG release for the Mac (`docs/module-video.md`) |
+| `.smk` | 362 | Smacker-Filme (Zwischensequenzen, Raumanimationen) | belegt (`docs/module-video.md`) |
+| `.wav` | 3.231 | Ton und Sprache | belegt (`docs/module-ton.md`) |
+| `.ogg`, `.smg` | 3.231, 359 | Zusätze der GOG-Fassung (Ogg-Fassungen der WAV, `.smg` neben 359 der 362 `.smk`) | von der Engine nicht gelesen, sie nimmt `.wav` und `.smk` |
+| `.avi`, `.ogv` | 4, 4 | Filme in `intro/`, die `.ogv` (Theora) sind ein Zusatz der GOG-Fassung | belegt, das Bild kommt aus der `.ogv`, der Ton aus dem AVI (`docs/module-video.md`) |
 
 Die GOG-Exe ist eine Portierung auf SDL2 und OpenGL (`sdl2.dll`, `shaders/`), mit der Engine hier hat sie nichts zu tun.
 
@@ -46,7 +50,7 @@ Entpackt eine Folge längenpräfixierter Abschnitte (u32 Länge, Daten), bei all
 | 5 | immer 112 | Kamera: Brennweite, Auge, Ziel, Rollwinkel, Filmbreite (3D Studio), Rest 0 | belegt (Drahtgitter liegt auf dem Hintergrund) |
 | 6 | 262.144 | Farbwürfel 64x64x64: nächster Palettenindex zur Mitte jeder Farbzelle (alte Vermutung Licht-/Mischtabelle widerlegt) | belegt an allen 308 |
 
-Hintergründe: 179 Räume in 640x480, die übrigen größer in 45 Maßen bis 992x992, 960x1280 und 848x1440, die Ansicht scrollt. Einzelheiten, Belege und offene Punkte: `docs/module-room.md`. Nicht jeder Raumordner hat `<raum>.pak`: `rain/scaledn1` enthält nur `rep1.pak` (offen, `list_rooms` und `room_pak` setzen den Namen noch voraus).
+Hintergründe: 179 Räume in 640x480, die übrigen größer in 45 Maßen bis 992x992, 960x1280 und 848x1440, die Ansicht scrollt. Einzelheiten, Belege und offene Punkte: `docs/module-room.md`. Nicht jeder Raumordner hat `<raum>.pak`: `rain/scaledn1` enthält nur `rep1.pak`. `list_rooms` zählt Ordner mit irgendeinem PAK, `room_pak` nimmt dann das erste PAK des Ordners (`docs/module-navigation.md`).
 
 ## SPR (Sprites)
 
@@ -54,13 +58,13 @@ Kopf 7 x u32: Dateigröße - 4, Kennung, Art (0 Lauflängen: 29 Dateien, 1 mit M
 
 - Lauflängen: u16 Breite, u16 Höhe, je Zeile u16 Bytezahl und Läufe (s8 < 0: durchsichtig, sonst so viele Farbbytes).
 - Mit Maske: u16 Maskengröße, je Zeile u16 Laufzahl und s8-Läufe, dann Breite x Höhe Farbbytes (an `acidorb.spr` Zeile für Zeile geprüft). Danach folgt bei allen Maskenbildern ein Nachspann von 7 bis 306 Byte, Aufbau offen (sieht nach Lauflängen mit Farbwerten aus, vermutet: Kantenglättung).
-- Die Indexliste einer Animation ist ein kleines Programm: Werte ab 0 sind Bilder, negative sind Befehle. Gesehen: `-1, 5` am Ende der meisten Listen, `-4` am Ende von Einzelbildern, `-7` am Anfang in `glass.spr`. Bedeutung offen (vermutet: Sprung/Schleife, Halt).
+- Die Indexliste einer Animation ist ein kleines Programm: Werte ab 0 sind Bilder, negative sind Befehle. Gesehen: `-1, 5` am Ende der meisten Listen, `-4` am Ende von Einzelbildern, `-7` am Anfang in `glass.spr`. Deutung und Zählung: `docs/module-oberflaeche.md`, Abschnitt Animationen (`-1` Sprung, `-4` Halt, `-7` offen).
 - Fehler im Original: `bigguns.spr` (Animationen auf Bild 2 und 3 bei 2 Bildern) und `spinall.spr` (74 statt 30 Bilder, auch silvie korrigiert das). Die Engine muss Indizes prüfen.
 - Farben aus `fixed.pal` (`c_items.spr` und `direct.spr` sehen im Bildschirmfoto richtig aus).
 
 ## ENG (Dialoge)
 
-Die ganze Datei ist verknüpft: Byte i XOR (k[i mod 3] - 4 x (i div 3)) mit k = `52 a6 fa` (silvie `eng.c`). Danach Kopf 8 x u32 (Dateigröße, Ereignisse, Themen, Antworten, 4 x ?), Ereignisse (Themenzahl, 5 x ?, Name, Auslöser, Themennamen), Themen (Antwortzahl, 4 x ?, Name, Antwortnamen), Antworten (Name, Figur, Farbe, Animation, Text). Belegt an allen 119 (2.483 Antworten, Größenfeld trifft die Datei genau). Zeichensatz der Umlaute noch nicht geprüft (vermutet Windows-1252).
+Die ganze Datei ist verknüpft: Byte i XOR (k[i mod 3] - 4 x (i div 3)) mit k = `52 a6 fa` (silvie `eng.c`). Danach Kopf 8 x u32 (Dateigröße, Ereignisse, Themen, Antworten, 4 x ?), Ereignisse (Themenzahl, 5 x ?, Name, Auslöser, Themennamen), Themen (Antwortzahl, 4 x ?, Name, Antwortnamen), Antworten (Name, Figur, Farbe, Animation, Text). Belegt an allen 119 (2.483 Antworten, Größenfeld trifft die Datei genau). Zeichensatz der Umlaute: Windows-1252 (belegt, Test `ui_eng_charset`).
 
 ## CHR (Modelle)
 
@@ -75,4 +79,5 @@ Abschnittsbaum (u32 Kennung, u32 Größe): `0x8000` Hülle, `0x8001` Wurzel mit 
 
 - SCT (Raumskripte): `docs/module-script.md`. Erstes Wort ist eine Prüfsumme über alle folgenden Bytes (eigener Befund), Code als Anweisungsbaum gelesen.
 - ANM und AN2 (Animationen), Palette der Figuren (`fixed.pal`, Indizes 1 bis 119 in allen Raumpaletten gleich), Texturkoordinaten in 16.16: `docs/module-figuren.md`.
-- Noch nicht angesehen: S3D, SMK (Smacker, öffentlich beschrieben), WAV (Standard-RIFF vermutet).
+- SMK und AVI: `docs/module-video.md`. WAV: `docs/module-ton.md`.
+- S3D: nur der Kopf angesehen, offen (`docs/module-figuren.md`).

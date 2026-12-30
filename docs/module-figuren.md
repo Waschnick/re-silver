@@ -143,8 +143,7 @@ Im Bilderordner (`screenshots` in `.local/machine.json`), alle vom Entwicklungsr
 
 - Kopffeld 0 der ANM (0 bis 6), Feld 3 (Knotenzahl), Zusammenhang mit dem Skelett der Figur.
 - Welche Animation zu welcher Figur gehört (generische in `chars/anims` gegen eigene im Ordner), vermutlich über die SCT-Skripte.
-- Bildrate, Übergänge zwischen Animationen, Nutzung der Fortbewegung in Knoten 0.
+- Übergänge zwischen Animationen, Nutzung der Fortbewegung in Knoten 0.
 - Achsen ungleichmäßiger Größenspuren; die 4 ANM in `chars/pig`; S3D.
 - Flags 0x01, 0x04, 0x10 und 0x00 der Flächen; 3.939 Farbindizes außerhalb der Materialspalte; Zusatz hinter den Flächen (Zerlegung nicht konvexer Flächen?).
-- Kamera und Maßstab im Raum (PAK-Abschnitt 5), Verdeckung durch den Hintergrund: Meilenstein 3, zweiter Teil.
 - Lauf auf dem XP-Testrechner (zurzeit in der Werkstatt).
