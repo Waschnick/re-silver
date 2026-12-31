@@ -23,6 +23,17 @@ ByteView view(const std::vector<uint8_t>& v) {
     return {v.data(), v.size()};
 }
 
+// Windows writes some separators with a backslash, and which ones depends on the function. The file is the same.
+std::string slashes(std::string path) {
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return path;
+}
+
+std::vector<std::string> slashes(std::vector<std::string> paths) {
+    for (std::string& p : paths) p = slashes(p);
+    return paths;
+}
+
 uint64_t frames_hash(SmackerDecoder& film) {
     uint64_t h = 14695981039346656037ull;
     while (film.next_frame(false)) {
@@ -41,13 +52,16 @@ std::string as_text(const SmackerHeader& h) {
 
 SILVER_TEST(smg_stands_in_for_smk) {
     const std::string root = path_join(exe_directory(), "test_smg_films");
-    const std::string film = path_join(root, "silver/film.smg"), other = path_join(root, "silver/film.smk");
+    const std::string film = slashes(path_join(root, "silver/film.smg")),
+                      other = slashes(path_join(root, "silver/film.smk"));
     for (const char* dir : {"", "silver"}) make_directory(path_join(root, dir));
     write_file(film, small_smg());
     const GameData data(root);
-    check(data.path("film.smk") == film && data.find("smk") == std::vector<std::string>{film}, "no .smk: the .smg");
+    check(slashes(data.path("film.smk")) == film && slashes(data.find("smk")) == std::vector<std::string>{film},
+          "no .smk: the .smg");
     write_file(other, {0});
-    check(data.path("film.smk") == other && data.find("smk") == std::vector<std::string>{other}, "both: the .smk");
+    check(slashes(data.path("film.smk")) == other && slashes(data.find("smk")) == std::vector<std::string>{other},
+          "both: the .smk");
     for (const std::string& f : {film, other}) remove_file(f);
     for (const char* dir : {"silver", ""}) remove_directory(path_join(root, dir));
 }

@@ -21,6 +21,17 @@ std::vector<uint8_t> tone() {
     return read_file(path_join(SILVER_SOURCE_DIR, "tests/data/tone.ogg"));
 }
 
+// Windows writes some separators with a backslash, and which ones depends on the function. The file is the same.
+std::string slashes(std::string path) {
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return path;
+}
+
+std::vector<std::string> slashes(std::vector<std::string> paths) {
+    for (std::string& p : paths) p = slashes(p);
+    return paths;
+}
+
 // A game folder with three sounds: "both" as .wav and .ogg, "mac" only as .ogg, "wav" only as .wav.
 class SoundFolder {
 public:
@@ -40,7 +51,7 @@ public:
     SoundFolder(SoundFolder&&) = delete;
     SoundFolder& operator=(SoundFolder&&) = delete;
 
-    std::string sound(const std::string& name) const { return path_join(root, "silver/sound/" + name); }
+    std::string sound(const std::string& name) const { return slashes(path_join(root, "silver/sound/" + name)); }
 
     const std::string root = path_join(exe_directory(), "test_ogg_sounds");
 };
@@ -50,10 +61,11 @@ public:
 SILVER_TEST(ogg_stands_in_for_wav) {
     const SoundFolder folder;
     GameData data(folder.root);
-    check(data.path("sound/mac.wav") == folder.sound("mac.ogg"), "no .wav: the .ogg, " + data.path("sound/mac.wav"));
-    check(data.path("sound/both.wav") == folder.sound("both.wav"), "both: the .wav as before");
-    check(data.path("sound/none.wav") == folder.sound("none.wav"), "neither: the name that was asked for");
-    const std::vector<std::string> all = data.find("wav");
+    check(slashes(data.path("sound/mac.wav")) == folder.sound("mac.ogg"),
+          "no .wav: the .ogg, " + data.path("sound/mac.wav"));
+    check(slashes(data.path("sound/both.wav")) == folder.sound("both.wav"), "both: the .wav as before");
+    check(slashes(data.path("sound/none.wav")) == folder.sound("none.wav"), "neither: the name that was asked for");
+    const std::vector<std::string> all = slashes(data.find("wav"));
     check(all == std::vector<std::string>({folder.sound("both.wav"), folder.sound("mac.ogg"), folder.sound("wav.wav")}),
           "all sounds, each once: " + std::to_string(all.size()));
 
